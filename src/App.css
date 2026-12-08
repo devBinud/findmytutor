@@ -3260,3 +3260,45 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton, .fmt-loader-ring { animation: none; }
 }
+
+/* Empty state for the tutor list (no tutors yet / no filter matches). */
+.empty-results-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  padding: 3rem 2rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.empty-results-box h3 {
+  margin: 0.4rem 0 0;
+  font-size: 1.35rem;
+  color: #064E3B;
+}
+.empty-results-box p {
+  margin: 0;
+  max-width: 440px;
+  color: #64748B;
+  line-height: 1.6;
+}
+.empty-results-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ECFDF5;
+  color: #047857;
+}
+.empty-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

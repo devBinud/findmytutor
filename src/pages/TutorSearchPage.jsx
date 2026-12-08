@@ -191,11 +191,13 @@ export default function TutorSearchPage() {
 
         {/* RESULTS CONTENT */}
         <main className="results-content">
-          <div className="results-toolbar">
-            <p className="results-count">
-              Showing <strong>{filteredTutors.length}</strong> verified tutors available
-            </p>
-          </div>
+          {!loading && tutors.length > 0 && (
+            <div className="results-toolbar">
+              <p className="results-count">
+                Showing <strong>{filteredTutors.length}</strong> verified {filteredTutors.length === 1 ? 'tutor' : 'tutors'} available
+              </p>
+            </div>
+          )}
 
           {!loading && tutors.length > 0 && (
             <div style={{
@@ -213,17 +215,23 @@ export default function TutorSearchPage() {
             <LoadingState text="Loading tutors..." />
           ) : tutors.length === 0 ? (
             <div className="empty-results-box">
-              <FaMagnifyingGlass size={40} color="#94A3B8" />
+              <span className="empty-results-icon"><FaMagnifyingGlass size={26} /></span>
               <h3>Verified tutors are joining soon</h3>
-              <p>We are verifying our first tutors in your area. Tell us what you need and we will help you find one.</p>
-              <Link to="/post-requirement" className="btn-primary">Post your requirement</Link>
+              <p>We are verifying our first tutors in your area. Tell us what you need and our team will help you find the right one.</p>
+              <div className="empty-results-actions">
+                <Link to="/post-requirement" className="btn-primary">Post your requirement</Link>
+                <Link to="/get-started?as=tutor" className="btn-secondary">I&apos;m a tutor, join free</Link>
+              </div>
             </div>
           ) : filteredTutors.length === 0 ? (
             <div className="empty-results-box">
-              <FaMagnifyingGlass size={40} color="#94A3B8" />
-              <h3>No Tutors Found Matching Criteria</h3>
+              <span className="empty-results-icon"><FaMagnifyingGlass size={26} /></span>
+              <h3>No tutors match these filters</h3>
               <p>Try clearing filters or searching for another subject or city.</p>
-              <button onClick={handleReset} className="btn-primary">Reset Filters</button>
+              <div className="empty-results-actions">
+                <button onClick={handleReset} className="btn-primary">Reset Filters</button>
+                <Link to="/post-requirement" className="btn-secondary">Post your requirement</Link>
+              </div>
             </div>
           ) : (
             <div className="tutor-results-list">
