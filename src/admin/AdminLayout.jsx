@@ -38,8 +38,7 @@ export default function AdminLayout({ children, activeTab = 'tutors', onTabChang
         <aside className={`admin-sidebar ${sidebarOpen ? 'mobile-open' : ''}`}>
           <div className="admin-sidebar-header">
             <Link to="/admin" className="admin-sidebar-brand">
-              <img src={logoImg} alt="FindMyTutor Logo" className="admin-sidebar-logo" />
-              <span className="brand-title" style={{ fontSize: '1.1rem', color: '#0F172A' }}>FindMyTutor</span>
+              <img src={logoImg} alt="FindMyTutor" className="admin-sidebar-logo" />
             </Link>
             <button
               className="admin-sidebar-close-btn"
@@ -117,8 +116,11 @@ export default function AdminLayout({ children, activeTab = 'tutors', onTabChang
                 <FaBars />
               </button>
               <div className="admin-page-breadcrumb">
-                <span className="breadcrumb-parent">FindMyTutor Admin</span> /{' '}
-                <span className="breadcrumb-current">{activeTab.toUpperCase()}</span>
+                <span className="breadcrumb-parent">Admin</span>
+                <span style={{ margin: '0 0.4rem' }}>/</span>
+                <span className="breadcrumb-current">
+                  {navItems.find((item) => item.id === activeTab)?.label || 'Dashboard'}
+                </span>
               </div>
             </div>
 
