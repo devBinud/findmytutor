@@ -5,6 +5,7 @@ import { FaArrowLeft, FaStar } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth, homeForRole } from '../context/AuthContext'
 import { registerTutor, saveUserProfile, LEARNER_ROLES, ROLES } from '../lib/db'
+import { SUBJECT_CATEGORIES } from '../lib/subjects'
 import './GetStartedOnboarding.css'
 
 const EXPERIENCE_YEARS = {
@@ -355,47 +356,19 @@ function OnboardingFlow({ user, next, startAsTutor }) {
                 >
                   {/* TUTOR STEP 3: SUBJECTS & QUALIFICATIONS */}
                     <div className="tutor-custom-form-block">
-                      <h2 className="onboarding-question">What subjects do you specialize in?</h2>
-                      <div className="onboarding-options-list">
-                        <button 
-                          type="button" 
-                          className={`onboarding-choice-btn ${formData.tutorSubject === 'Mathematics & Vedic Math' ? 'selected' : ''}`}
-                          onClick={() => nextStep('tutorSubject', 'Mathematics & Vedic Math')}
-                        >
-                          <span>Mathematics & Vedic Math</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className={`onboarding-choice-btn ${formData.tutorSubject === 'Physics & Chemistry (NEET / JEE)' ? 'selected' : ''}`}
-                          onClick={() => nextStep('tutorSubject', 'Physics & Chemistry (NEET / JEE)')}
-                        >
-                          <span>Physics & Chemistry (NEET / JEE)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className={`onboarding-choice-btn ${formData.tutorSubject === 'Biology & Life Sciences' ? 'selected' : ''}`}
-                          onClick={() => nextStep('tutorSubject', 'Biology & Life Sciences')}
-                        >
-                          <span>Biology & Life Sciences</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className={`onboarding-choice-btn ${formData.tutorSubject === 'English & Languages' ? 'selected' : ''}`}
-                          onClick={() => nextStep('tutorSubject', 'English & Languages')}
-                        >
-                          <span>English & Languages</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className={`onboarding-choice-btn ${formData.tutorSubject === 'Computer Science & Coding' ? 'selected' : ''}`}
-                          onClick={() => nextStep('tutorSubject', 'Computer Science & Coding')}
-                        >
-                          <span>Computer Science & Coding</span>
-                        </button>
+                      <h2 className="onboarding-question">What do you mainly teach?</h2>
+                      <p style={{ textAlign: 'center', color: '#64748B', margin: '-0.5rem 0 1rem' }}>Pick your main area. You can add more subjects later from your dashboard.</p>
+                      <div className="onboarding-options-list onboarding-options-grid">
+                        {SUBJECT_CATEGORIES.map((cat) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            className={`onboarding-choice-btn ${formData.tutorSubject === cat.title ? 'selected' : ''}`}
+                            onClick={() => nextStep('tutorSubject', cat.title)}
+                          >
+                            <span>{cat.title}</span>
+                          </button>
+                        ))}
                       </div>
                     </div>
                 </motion.div>

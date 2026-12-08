@@ -361,3 +361,13 @@
     display: none;
   }
 }
+
+/* Tutor subject step: 12 options in two columns on larger screens. */
+.onboarding-options-list.onboarding-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (max-width: 640px) {
+  .onboarding-options-list.onboarding-options-grid { grid-template-columns: 1fr; }
+}

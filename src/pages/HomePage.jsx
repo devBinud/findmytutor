@@ -12,13 +12,22 @@ import {
   FaArrowRight,
   FaBookOpen,
   FaLaptopCode,
-  FaUserGraduate,
   FaAward,
   FaChartLine,
   FaPenToSquare,
   FaFaceSmile,
-  FaCalendarDays
+  FaCalendarDays,
+  FaCalculator,
+  FaAtom,
+  FaFlask,
+  FaDna,
+  FaLanguage,
+  FaShapes,
+  FaClipboardCheck,
+  FaMusic,
+  FaComments
 } from 'react-icons/fa6'
+import { SUBJECT_CATEGORIES, tutorInCategory } from '../lib/subjects'
 import { useVerifiedTutors } from '../lib/hooks'
 import { tutorRating } from '../lib/db'
 import Avatar from '../components/Avatar'
@@ -43,14 +52,17 @@ export default function HomePage() {
     navigate(`/tutors?${params.toString()}`);
   };
 
-  const categories = [
-    { title: 'Mathematics', desc: 'Class 6-12, Algebra, Vedic Math, Calculus', icon: <FaBookOpen size={22} color="#044E3B" />, count: '24+ Tutors' },
-    { title: 'Physics & Chemistry', desc: 'Class 9-12, JEE Mains/Advanced Prep', icon: <FaUserGraduate size={22} color="#044E3B" />, count: '18+ Tutors' },
-    { title: 'Biology & NEET', desc: 'Medical entrance, Botany, Zoology', icon: <FaCircleCheck size={22} color="#044E3B" />, count: '15+ Tutors' },
-    { title: 'Coding & Tech', desc: 'Python, JavaScript, Web Dev, AI', icon: <FaLaptopCode size={22} color="#044E3B" />, count: '20+ Tutors' },
-    { title: 'English & Spoken', desc: 'Grammar, Literature, IELTS, Accents', icon: <FaChalkboardUser size={22} color="#044E3B" />, count: '12+ Tutors' },
-    { title: 'Competitive Exams', desc: 'UPSC, SSC, Banking, State Exams', icon: <FaAward size={22} color="#044E3B" />, count: '10+ Tutors' },
-  ];
+  const CATEGORY_ICONS = {
+    calculator: FaCalculator, atom: FaAtom, flask: FaFlask, dna: FaDna, clipboard: FaClipboardCheck,
+    shapes: FaShapes, comments: FaComments, language: FaLanguage, code: FaLaptopCode, chart: FaChartLine,
+    award: FaAward, music: FaMusic,
+  };
+  // Real counts of verified tutors per category (no made-up numbers).
+  const categories = SUBJECT_CATEGORIES.map((cat) => ({
+    ...cat,
+    Icon: CATEGORY_ICONS[cat.icon] || FaBookOpen,
+    count: tutors.filter((t) => tutorInCategory(t, cat)).length,
+  }));
 
   return (
     <div className="fmt-homepage">
@@ -195,11 +207,15 @@ export default function HomePage() {
           </div>
 
           <div className="categories-grid">
-            {categories.map((cat, idx) => (
-              <Link to={`/tutors?subject=${encodeURIComponent(cat.title)}`} key={idx} className="category-card">
-                <div className="cat-icon-wrapper">{cat.icon}</div>
+            {categories.map(({ id, title, desc, keyword, Icon, count }) => (
+              <Link to={`/tutors?subject=${encodeURIComponent(keyword)}`} key={id} className="category-card">
+                <div className="cat-icon-wrapper"><Icon size={22} color="#044E3B" /></div>
                 <div className="cat-details">
-                  <h3>{cat.title}</h3>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                  <span className="cat-count">
+                    {count > 0 ? `${count} verified ${count === 1 ? 'tutor' : 'tutors'}` : 'Tutors joining soon'}
+                  </span>
                 </div>
               </Link>
             ))}
