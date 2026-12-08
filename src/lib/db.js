@@ -11,13 +11,14 @@
 
 import {
   collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc,
-  onSnapshot, query, where, orderBy, writeBatch, serverTimestamp, increment,
+  onSnapshot, query, where, orderBy, writeBatch, serverTimestamp, increment, runTransaction,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
 // ---------------------------------------------------------------- constants
 
-export const ROLES = { PARENT: 'parent', STUDENT: 'student', TUTOR: 'tutor', ORG: 'org', ADMIN: 'admin' };
+// PENDING = signed up but has not yet said whether they are a parent, student or tutor.
+export const ROLES = { PENDING: 'pending', PARENT: 'parent', STUDENT: 'student', TUTOR: 'tutor', ORG: 'org', ADMIN: 'admin' };
 export const LEARNER_ROLES = [ROLES.PARENT, ROLES.STUDENT, ROLES.ORG];
 
 export const BOOKING_STATUS = {
@@ -89,24 +90,74 @@ export function subscribeUserProfile(uid, onData, onError) {
   return onSnapshot(doc(db, 'users', uid), (snap) => onData(snap.exists() ? withId(snap) : null), onError);
 }
 
-// Creates (or fills in) the signed-in person's account document.
-// The role can be set once; firestore.rules refuses any later change to it.
-export async function saveUserProfile(user, { role, name, phone }) {
+const signInMethod = (user) => {
+  const id = user.providerData?.[0]?.providerId || '';
+  if (id === 'google.com') return 'Google';
+  if (id === 'password') return 'Email';
+  return id || 'Unknown';
+};
+
+// Records every account the moment it first signs in, before onboarding, so admins can see
+// people who signed up but never finished. A transaction makes sure an existing record
+// (e.g. one onboarding just wrote) is never overwritten.
+export async function ensureAccountRecord(user) {
   const ref = doc(db, 'users', user.uid);
-  const existing = await getDoc(ref);
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists()) return;
+    tx.set(ref, {
+      uid: user.uid,
+      name: (user.displayName || '').trim(),
+      email: user.email || '',
+      photoURL: user.photoURL || '',
+      signInMethod: signInMethod(user),
+      role: ROLES.PENDING,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      lastLoginAt: serverTimestamp(),
+    });
+  });
+}
+
+// Stamps the time of each login. Best effort: never blocks signing in.
+export async function recordLogin(user) {
+  try {
+    await updateDoc(doc(db, 'users', user.uid), { lastLoginAt: serverTimestamp(), signInMethod: signInMethod(user) });
+  } catch { /* the record may not exist yet; ensureAccountRecord creates it */ }
+}
+
+// Fields written when a person finishes onboarding with a role.
+function accountFields(user, { name, phone }) {
   const data = {
     uid: user.uid,
     name: (name || user.displayName || '').trim(),
     email: user.email || '',
     photoURL: user.photoURL || '',
+    signInMethod: signInMethod(user),
     updatedAt: serverTimestamp(),
   };
   if (phone) data.phone = phone.trim();
+  return data;
+}
+
+// Saves the role chosen in onboarding. A role can only be chosen once (pending -> role);
+// firestore.rules refuses any later change.
+export async function saveUserProfile(user, { role, name, phone }) {
+  const ref = doc(db, 'users', user.uid);
+  const existing = await getDoc(ref);
+  const data = accountFields(user, { name, phone });
   if (!existing.exists()) {
-    await setDoc(ref, { ...data, role, createdAt: serverTimestamp() });
+    await setDoc(ref, { ...data, role, createdAt: serverTimestamp(), onboardedAt: serverTimestamp(), lastLoginAt: serverTimestamp() });
+  } else if (existing.data().role === ROLES.PENDING) {
+    await updateDoc(ref, { ...data, role, onboardedAt: serverTimestamp() });
   } else {
     await updateDoc(ref, data);
   }
+}
+
+// Admin only (enforced by rules).
+export function subscribeAllUsers(onData, onError) {
+  return onSnapshot(collection(db, 'users'), (snap) => onData(snap.docs.map(withId).sort(byNewest)), onError);
 }
 
 // -------------------------------------------------------------------- tutors
@@ -123,16 +174,14 @@ export async function registerTutor(user, { phone, ...profile }) {
   const existing = await getDoc(userRef);
   const batch = writeBatch(db);
 
-  const account = {
-    uid: user.uid,
-    name: profile.name,
-    email: user.email || '',
-    photoURL: user.photoURL || '',
-    phone: (phone || '').trim(),
-    updatedAt: serverTimestamp(),
-  };
-  if (existing.exists()) batch.update(userRef, account);
-  else batch.set(userRef, { ...account, role: ROLES.TUTOR, createdAt: serverTimestamp() });
+  const account = { ...accountFields(user, { name: profile.name, phone }), phone: (phone || '').trim() };
+  if (!existing.exists()) {
+    batch.set(userRef, { ...account, role: ROLES.TUTOR, createdAt: serverTimestamp(), onboardedAt: serverTimestamp(), lastLoginAt: serverTimestamp() });
+  } else if (existing.data().role === ROLES.PENDING) {
+    batch.update(userRef, { ...account, role: ROLES.TUTOR, onboardedAt: serverTimestamp() });
+  } else {
+    batch.update(userRef, account);
+  }
 
   const clean = Object.fromEntries(Object.entries(profile).filter(([k]) => TUTOR_EDITABLE_FIELDS.includes(k)));
   batch.set(doc(db, 'tutors', user.uid), {

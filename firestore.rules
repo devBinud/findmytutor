@@ -25,15 +25,18 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------ users
-    // Private account data (role, phone). The role is chosen once at signup and
-    // cannot be changed from the app; "admin" can only be set in the Firebase console.
+    // Private account data (role, phone). Every account is recorded at first sign-in with
+    // role "pending"; the person then picks their role once in onboarding and cannot change
+    // it afterwards. "admin" can only be set in the Firebase console.
     match /users/{userId} {
       allow read: if signedIn() && (uid() == userId || isAdmin());
       allow create: if signedIn() && uid() == userId
-        && request.resource.data.role in ['parent', 'student', 'tutor', 'org']
+        && request.resource.data.role in ['pending', 'parent', 'student', 'tutor', 'org']
         && isString(request.resource.data.name, 120);
       allow update: if signedIn() && uid() == userId
-        && request.resource.data.role == resource.data.role;
+        && (request.resource.data.role == resource.data.role
+            || (resource.data.role == 'pending'
+                && request.resource.data.role in ['parent', 'student', 'tutor', 'org']));
       allow update, delete: if isAdmin();
     }
 

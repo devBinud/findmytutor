@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FaCalendarCheck, FaFileCsv, FaMagnifyingGlass, FaEye, FaXmark, FaCheck,
-  FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan,
+  FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan, FaUsers,
 } from 'react-icons/fa6';
 import { toast } from 'sonner';
 import AdminLayout from './AdminLayout';
 import { useAuth } from '../context/AuthContext';
 import {
-  subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, setTutorVerification,
+  subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, subscribeAllUsers, setTutorVerification,
   updateRequirementStatus, connectionSummary, tutorRating, formatDate,
   BOOKING_STATUS, VERIFICATION, CONNECTION_FEE,
 } from '../lib/db';
@@ -44,7 +44,8 @@ export default function AdminDashboard() {
 }
 
 function AdminPanel() {
-  const [activeTab, setActiveTab] = useState('tutors');
+  const [activeTab, setActiveTab] = useState('users');
+  const [users, setUsers] = useState([]);
   const [tutors, setTutors] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [requirements, setRequirements] = useState([]);
@@ -57,6 +58,7 @@ function AdminPanel() {
     console.warn(`${what} failed to load:`, err);
     toast.error(`Could not load ${what}`, { description: err.message });
   };
+  useEffect(() => subscribeAllUsers(setUsers, onErr('users')), []);
   useEffect(() => subscribeAllTutors(setTutors, onErr('tutors')), []);
   useEffect(() => subscribeAllBookings(setBookings, onErr('bookings')), []);
   useEffect(() => subscribeAllRequirements(setRequirements, onErr('requirements')), []);
@@ -101,7 +103,11 @@ function AdminPanel() {
 
   const handleExportCSV = () => {
     const date = new Date().toISOString().slice(0, 10);
-    if (activeTab === 'bookings') {
+    if (activeTab === 'users') {
+      downloadCsv(`FindMyTutor_Users_${date}.csv`,
+        ['User ID', 'Name', 'Email', 'Phone', 'Role', 'Sign-in Method', 'Joined', 'Setup Completed', 'Last Login'],
+        users.map((u) => [u.id, u.name, u.email, u.phone, ROLE_LABEL[u.role] || u.role, u.signInMethod, formatDate(u.createdAt, true), formatDate(u.onboardedAt, true), formatDate(u.lastLoginAt, true)]));
+    } else if (activeTab === 'bookings') {
       downloadCsv(`FindMyTutor_Bookings_${date}.csv`,
         ['Booking ID', 'Created', 'Tutor', 'Parent', 'Student', 'Phone', 'Subject', 'Grade', 'Mode', 'Slot', 'Status'],
         bookings.map((b) => [b.id, formatDate(b.createdAt, true), b.tutorName, b.parentName, b.studentName, b.phone, b.subject, b.grade, b.mode, b.timeSlot, b.status]));
@@ -125,7 +131,7 @@ function AdminPanel() {
         </div>
         <div className="admin-actions-group">
           <button onClick={handleExportCSV} className="admin-btn-secondary">
-            <FaFileCsv /> Export {activeTab === 'bookings' ? 'Bookings' : activeTab === 'requirements' ? 'Requirements' : 'Tutors'} CSV
+            <FaFileCsv /> Export {{ users: 'Users', bookings: 'Bookings', requirements: 'Requirements' }[activeTab] || 'Tutors'} CSV
           </button>
         </div>
       </div>
@@ -161,6 +167,7 @@ function AdminPanel() {
         </div>
       </div>
 
+      {activeTab === 'users' && <UsersTable users={users} />}
       {activeTab === 'bookings' && <BookingsTable bookings={bookings} />}
       {activeTab === 'requirements' && <RequirementsTable requirements={requirements} />}
       {activeTab === 'settings' && (
@@ -305,6 +312,118 @@ function AdminPanel() {
         </div>
       )}
     </AdminLayout>
+  );
+}
+
+const ROLE_LABEL = {
+  pending: 'Setup not finished',
+  parent: 'Parent',
+  student: 'Student',
+  org: 'School / Org',
+  tutor: 'Tutor',
+  admin: 'Admin',
+};
+
+const ROLE_STYLE = {
+  pending: { background: '#FEF3C7', color: '#92400E' },
+  parent: { background: '#DBEAFE', color: '#1E40AF' },
+  student: { background: '#E0E7FF', color: '#3730A3' },
+  org: { background: '#F3E8FF', color: '#6B21A8' },
+  tutor: { background: '#D1FAE5', color: '#065F46' },
+  admin: { background: '#0F172A', color: '#FFFFFF' },
+};
+
+function UsersTable({ users }) {
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('All');
+
+  const counts = useMemo(() => {
+    const c = { All: users.length };
+    users.forEach((u) => { c[u.role] = (c[u.role] || 0) + 1; });
+    return c;
+  }, [users]);
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return users.filter((u) => {
+      const matchesRole = roleFilter === 'All' || u.role === roleFilter;
+      const hay = `${u.name || ''} ${u.email || ''} ${u.phone || ''}`.toLowerCase();
+      return matchesRole && hay.includes(q);
+    });
+  }, [users, search, roleFilter]);
+
+  return (
+    <>
+      <div className="admin-controls-card">
+        <div className="admin-search-box">
+          <FaMagnifyingGlass className="admin-search-icon" />
+          <input
+            type="text"
+            placeholder="Search name, email or phone..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+        <div className="admin-filter-group">
+          <label style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Role:</label>
+          <select className="admin-select" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)}>
+            <option value="All">All users ({counts.All || 0})</option>
+            {Object.keys(ROLE_LABEL).map((r) => (
+              <option key={r} value={r}>{ROLE_LABEL[r]} ({counts[r] || 0})</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="admin-table-container">
+        <table className="admin-table bordered-grid-table">
+          <thead>
+            <tr>
+              <th style={{ width: '60px' }}>SL</th>
+              <th><FaUsers /> Name & Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Signed up with</th>
+              <th>Joined</th>
+              <th>Last login</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 && (
+              <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No users found.</td></tr>
+            )}
+            {filtered.map((u, idx) => (
+              <tr key={u.id}>
+                <td>{idx + 1}</td>
+                <td>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <Avatar src={u.photoURL} name={u.name || u.email || '?'} size={36} />
+                    <div>
+                      <strong style={{ color: '#0F172A' }}>{u.name || '—'}</strong>
+                      <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                        {u.email ? <a href={`mailto:${u.email}`}>{u.email}</a> : '—'}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>{u.phone ? <a href={`tel:${u.phone}`}>{u.phone}</a> : '—'}</td>
+                <td>
+                  <span style={{
+                    ...(ROLE_STYLE[u.role] || { background: '#F1F5F9', color: '#334155' }),
+                    padding: '0.2rem 0.6rem', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
+                  }}>
+                    {ROLE_LABEL[u.role] || u.role || 'Unknown'}
+                  </span>
+                </td>
+                <td>{u.signInMethod || '—'}</td>
+                <td>{formatDate(u.createdAt, true) || '—'}</td>
+                <td>{formatDate(u.lastLoginAt, true) || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 

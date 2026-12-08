@@ -5,6 +5,7 @@ import { FaApple, FaEnvelope, FaLock, FaCircleExclamation, FaEye, FaEyeSlash, Fa
 import { FcGoogle } from 'react-icons/fc';
 import { db, loginWithGoogle, loginWithEmail, signUpWithEmail } from '../firebase';
 import { useAuth, homeForRole } from '../context/AuthContext';
+import { recordLogin, ROLES } from '../lib/db';
 import { toast } from 'sonner';
 import './LoginPage.css';
 
@@ -37,12 +38,13 @@ export default function LoginPage() {
   // New accounts go to onboarding to pick a role; existing ones go to their home.
   const routeAfterAuth = async (signedInUser) => {
     const snap = await getDoc(doc(db, 'users', signedInUser.uid));
-    if (snap.exists()) {
-      const role = snap.data().role;
+    recordLogin(signedInUser);
+    const role = snap.exists() ? snap.data().role : null;
+    if (role && role !== ROLES.PENDING) {
       toast.success(`Welcome back, ${signedInUser.displayName?.split(' ')[0] || 'there'}!`);
       navigate(next || homeForRole(role), { replace: true });
     } else {
-      toast.success('Account created', { description: 'Tell us a little about yourself to finish setting up.' });
+      toast.success('Welcome to FindMyTutor!', { description: 'One quick question to finish setting up your account.' });
       navigate(`/get-started${next ? `?next=${encodeURIComponent(next)}` : ''}`, { replace: true });
     }
   };

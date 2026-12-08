@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   FaGraduationCap, FaCalendarCheck, FaShieldHalved, FaGlobe,
-  FaRightFromBracket, FaUserShield, FaBars, FaXmark, FaClipboardList
+  FaRightFromBracket, FaUserShield, FaBars, FaXmark, FaClipboardList, FaUsers
 } from 'react-icons/fa6';
 import logoImg from '../assets/logo.png';
 import { logoutUser } from '../firebase';
@@ -19,6 +19,7 @@ export default function AdminLayout({ children, activeTab = 'tutors', onTabChang
   };
 
   const navItems = [
+    { id: 'users', label: 'Users', icon: FaUsers },
     { id: 'tutors', label: 'Tutors & Verification', icon: FaGraduationCap },
     { id: 'bookings', label: 'Demo & Connections', icon: FaCalendarCheck },
     { id: 'requirements', label: 'Tuition Requirements', icon: FaClipboardList },

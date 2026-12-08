@@ -5,6 +5,7 @@ import { FaLock, FaUser, FaCircleExclamation, FaEye, FaEyeSlash, FaShieldHalved 
 import logoImg from '../assets/logo.png';
 import { db, loginWithEmail, logoutUser } from '../firebase';
 import { useAuth } from '../context/AuthContext';
+import { recordLogin } from '../lib/db';
 import './admin.css';
 
 // Admin access = a Firebase Auth account whose users/{uid} document has role "admin".
@@ -35,6 +36,7 @@ export default function AdminLogin() {
     try {
       const snap = await getDoc(doc(db, 'users', res.user.uid));
       if (snap.exists() && snap.data().role === 'admin') {
+        recordLogin(res.user);
         navigate('/admin', { replace: true });
       } else {
         await logoutUser();
