@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FaChevronDown, FaChevronRight, FaCircleQuestion } from 'react-icons/fa6'
 import { FadeUp, StaggerContainer, StaggerItem } from '../components/Animated'
+import { useSeo } from '../lib/seo'
 
 export default function PhilosophyPage() {
   const [openIndex, setOpenIndex] = useState(0);
@@ -32,6 +33,21 @@ export default function PhilosophyPage() {
       english: "Tutors manage incoming enquiries and mark deals as finalized directly from the Tutor Dashboard. The system automatically tracks free connection allowances (2 max free) and generates connection fee receipts when applicable."
     }
   ];
+
+  useSeo({
+    title: 'FAQs – Free Demo Classes, Tutor Verification & Fees',
+    description: 'How FindMyTutor works: free demo classes, how tutors are verified, online vs home tuition, and our simple fee model with no commission on tuition.',
+    path: '/faqs',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.english },
+      })),
+    },
+  });
 
   return (
     <div className="fmt-section" style={{ marginTop: '2.5rem' }}>

@@ -7,6 +7,7 @@ import { useAuth, homeForRole } from '../context/AuthContext'
 import { registerTutor, saveUserProfile, LEARNER_ROLES, ROLES } from '../lib/db'
 import { SUBJECT_CATEGORIES } from '../lib/subjects'
 import './GetStartedOnboarding.css'
+import { useSeo } from '../lib/seo'
 
 const EXPERIENCE_YEARS = {
   '1 - 3 years experience': 2,
@@ -16,6 +17,7 @@ const EXPERIENCE_YEARS = {
 };
 
 export default function GetStartedOnboarding() {
+  useSeo({ title: 'Get Started', noindex: true });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get('next') || '';

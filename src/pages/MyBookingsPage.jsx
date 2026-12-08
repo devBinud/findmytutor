@@ -9,10 +9,12 @@ import {
 } from '../lib/db'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import './TutorDashboard.css'
+import { useSeo } from '../lib/seo'
 
 const CANCELLABLE = [BOOKING_STATUS.REQUESTED, BOOKING_STATUS.CONFIRMED];
 
 export default function MyBookingsPage() {
+  useSeo({ title: 'My Bookings', noindex: true });
   const { user, profile, role, loading } = useAuth();
   if (loading) return <LoadingState />;
   if (!user) return <SignInRequired next="/my-bookings" />;

@@ -6,6 +6,7 @@ import { useAuth, homeForRole } from '../context/AuthContext'
 import { createRequirement, LEARNER_ROLES } from '../lib/db'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import './TutorDashboard.css'
+import { useSeo } from '../lib/seo'
 
 const LEVELS = [
   'Primary & Middle School (Class 1 - 8)',
@@ -19,6 +20,7 @@ const LEVELS = [
 
 // A parent or student asks the team to help find a tutor. Who they are comes from their account.
 export default function PostRequirementPage() {
+  useSeo({ title: 'Post a Tuition Requirement', noindex: true });
   const { user, profile, role, loading } = useAuth();
   if (loading) return <LoadingState />;
   if (!user) return <SignInRequired next="/post-requirement" text="Log in so we can contact you about tutors that match." />;

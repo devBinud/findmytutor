@@ -9,10 +9,12 @@ import {
 } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
+import { useSeo } from '../lib/seo'
 
 const timeOf = (ts) => toDate(ts)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '';
 
 export default function ChatPage() {
+  useSeo({ title: 'Messages', noindex: true });
   const { user, profile, loading } = useAuth();
   const [searchParams] = useSearchParams();
 

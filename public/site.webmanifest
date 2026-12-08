@@ -1,0 +1,17 @@
+{
+  "name": "FindMyTutor – Verified Tutors in Assam",
+  "short_name": "FindMyTutor",
+  "description": "Find verified home and online tutors in Assam and book a free demo class.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#044E3B",
+  "lang": "en-IN",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/logo192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/logo512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

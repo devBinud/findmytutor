@@ -20,6 +20,7 @@ import {
 } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState } from '../components/PageState'
+import { useSeo, breadcrumbJsonLd, absoluteUrl } from '../lib/seo'
 
 // Public review name: first name + last initial, to keep reviewers' privacy.
 function publicName(name) {
@@ -58,6 +59,44 @@ export default function TutorProfilePage() {
   const reviewableBooking = user ? myBookings.find(
     (b) => b.tutorId === id && b.parentUid === user.uid && REVIEWABLE_STATUSES.includes(b.status) && !reviewedIds.has(b.id)
   ) : null;
+
+  const seoVerified = tutor?.verificationStatus === VERIFICATION.VERIFIED;
+  const seoSubjects = (tutor?.subjects || []).slice(0, 4).join(', ');
+  const seoTitle = tutor
+    ? `${tutor.name}${seoSubjects ? ` – ${seoSubjects} Tutor` : ' – Tutor'}${tutor.location ? ` in ${tutor.location}` : ''}`
+    : 'Tutor Profile';
+  useSeo({
+    title: seoTitle,
+    description: tutor
+      ? `${tutor.name}${tutor.title ? `, ${tutor.title}` : ''}${tutor.location ? ` (${tutor.location})` : ''}. ${tutor.bio || `Verified tutor for ${seoSubjects || 'school subjects'}.`} Book a free demo class on FindMyTutor.`
+      : undefined,
+    path: `/tutor/${id}`,
+    image: tutor?.photo || undefined,
+    // Unverified or missing profiles must not appear in search results.
+    noindex: !loading && (!tutor || !seoVerified),
+    jsonLd: tutor && seoVerified ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: absoluteUrl(`/tutor/${id}`),
+        mainEntity: {
+          '@type': 'Person',
+          name: tutor.name,
+          jobTitle: tutor.title || 'Tutor',
+          description: tutor.bio || undefined,
+          image: tutor.photo || undefined,
+          knowsAbout: tutor.subjects || undefined,
+          address: tutor.location ? { '@type': 'PostalAddress', addressLocality: tutor.location, addressRegion: 'Assam', addressCountry: 'IN' } : undefined,
+          url: absoluteUrl(`/tutor/${id}`),
+        },
+      },
+      breadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Tutors', path: '/tutors' },
+        { name: tutor.name, path: `/tutor/${id}` },
+      ]),
+    ] : undefined,
+  });
 
   if (loading) return <LoadingState text="Loading tutor profile..." />;
   if (!tutor) {

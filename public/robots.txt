@@ -1,0 +1,12 @@
+# FindMyTutor
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /get-started
+Disallow: /chat
+Disallow: /my-bookings
+Disallow: /tutor/dashboard
+Disallow: /book-demo/
+
+Sitemap: https://findmytutor-sigma.vercel.app/sitemap.xml

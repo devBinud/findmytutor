@@ -4,11 +4,6 @@ import { FaInstagram, FaFacebookF, FaWhatsapp } from 'react-icons/fa6'
 export default function Footer() {
   return (
     <footer className="tutorful-footer">
-      {/* GIANT WATERMARK BRANDING */}
-      <div className="tutorful-footer-watermark">
-        findmytutor
-      </div>
-
       <div className="tutorful-footer-container">
         <div className="tutorful-footer-grid">
           {/* LEFT COLUMN: TAGLINE & SQUIRCLE SOCIAL BUTTONS */}
@@ -112,11 +107,16 @@ export default function Footer() {
             © {new Date().getFullYear()} FindMyTutor • All rights reserved
           </div>
           <div className="bottom-right-links">
-            <Link to="/faqs">Privacy Policy</Link>
-            <Link to="/faqs">Cookie Policy</Link>
-            <Link to="/faqs">Terms & Conditions</Link>
+            <Link to="/privacy-policy">Privacy Policy</Link>
+            <Link to="/cookie-policy">Cookie Policy</Link>
+            <Link to="/terms">Terms & Conditions</Link>
           </div>
         </div>
+      </div>
+
+      {/* GIANT WORDMARK AT THE BOTTOM */}
+      <div className="tutorful-footer-watermark" aria-hidden="true">
+        findmytutor
       </div>
     </footer>
   )

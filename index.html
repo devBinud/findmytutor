@@ -10,17 +10,40 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FindMyTutor - Discover Tutors & Book Free Demo Classes</title>
+  <title>FindMyTutor – Verified Home &amp; Online Tutors in Assam | Free Demo Class</title>
   <meta name="description"
-    content="Find the right verified local and online tutors. Book free demo classes with zero upfront commitment." />
+    content="Find verified home and online tutors in Guwahati and across Assam for Maths, Science, English, board exams, NEET/JEE and more. Compare tutors and book a free demo class." />
+  <meta name="keywords"
+    content="home tutor Guwahati, tutor in Assam, home tuition Guwahati, online tutor India, private tutor near me, maths tutor Guwahati, science tutor, physics tutor, chemistry tutor, biology tutor, NEET coaching Guwahati, JEE tutor, SEBA tutor, AHSEC tutor, CBSE tutor, class 10 tutor, class 12 tutor, English speaking tutor, Assamese tutor, coding tutor for kids, free demo class, find a tutor, FindMyTutor" />
+  <meta name="author" content="FindMyTutor" />
+  <meta name="application-name" content="FindMyTutor" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="canonical" href="https://findmytutor-sigma.vercel.app/" />
 
-  <!-- Open Graph / WhatsApp / Social Preview -->
+  <!-- Location (Assam, India) -->
+  <meta name="geo.region" content="IN-AS" />
+  <meta name="geo.placename" content="Guwahati, Assam, India" />
+  <meta name="language" content="English" />
+  <link rel="alternate" hreflang="en-IN" href="https://findmytutor-sigma.vercel.app/" />
+  <link rel="alternate" hreflang="x-default" href="https://findmytutor-sigma.vercel.app/" />
+
+  <!-- App / browser theming -->
+  <meta name="theme-color" content="#044E3B" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FindMyTutor" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Open Graph / WhatsApp / Facebook preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FindMyTutor" />
+  <meta property="og:locale" content="en_IN" />
   <meta property="og:url" content="https://findmytutor-sigma.vercel.app/" />
-  <meta property="og:title" content="FindMyTutor — Discover Tutors & Book Free Demo Classes" />
-  <meta property="og:description" content="Connecting students and parents with verified local & online tutors." />
+  <meta property="og:title" content="FindMyTutor – Verified Home &amp; Online Tutors in Assam | Free Demo Class" />
+  <meta property="og:description"
+    content="Compare verified local and online tutors in Assam and book a free demo class before you decide." />
   <meta property="og:image" content="https://findmytutor-sigma.vercel.app/logo512.png" />
   <meta property="og:image:secure_url" content="https://findmytutor-sigma.vercel.app/logo512.png" />
   <meta property="og:image:type" content="image/png" />
@@ -28,32 +51,72 @@
   <meta property="og:image:height" content="512" />
   <meta property="og:image:alt" content="FindMyTutor logo" />
 
-  <!-- Twitter Card Preview (summary = small left-aligned thumbnail) -->
+  <!-- Twitter / X card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="FindMyTutor — Discover Tutors & Book Free Demo Classes" />
+  <meta name="twitter:title" content="FindMyTutor – Verified Home &amp; Online Tutors in Assam | Free Demo Class" />
   <meta name="twitter:description"
-    content="Connecting students and parents with verified local & online tutors. Book a free demo class." />
+    content="Compare verified local and online tutors in Assam and book a free demo class before you decide." />
   <meta name="twitter:image" content="https://findmytutor-sigma.vercel.app/logo512.png" />
+  <meta name="twitter:image:alt" content="FindMyTutor logo" />
+
+  <!-- Structured data: who we are, and the site search box -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://findmytutor-sigma.vercel.app/#organization",
+        "name": "FindMyTutor",
+        "url": "https://findmytutor-sigma.vercel.app/",
+        "logo": "https://findmytutor-sigma.vercel.app/logo512.png",
+        "description": "Online marketplace connecting students and parents in Assam with verified home and online tutors, with a free demo class before enrolling.",
+        "areaServed": [
+          { "@type": "State", "name": "Assam" },
+          { "@type": "Country", "name": "India" }
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+91-7002974378",
+          "contactType": "customer support",
+          "areaServed": "IN",
+          "availableLanguage": ["English", "Hindi", "Assamese"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://findmytutor-sigma.vercel.app/#website",
+        "name": "FindMyTutor",
+        "url": "https://findmytutor-sigma.vercel.app/",
+        "inLanguage": "en-IN",
+        "publisher": { "@id": "https://findmytutor-sigma.vercel.app/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://findmytutor-sigma.vercel.app/tutors?subject={search_term_string}"
+          },
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+  </script>
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Plus+Jakarta+Sans:ital,wght@0,400..800;1,400..800&family=Farro:wght@300;400;500;700&display=swap"
     rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="stylesheet">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Farro:wght@300;400;500;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
+  <noscript>
+    <h1>FindMyTutor – Verified Home &amp; Online Tutors in Assam</h1>
+    <p>Find verified home and online tutors in Guwahati and across Assam for Maths, Science, English, board exams,
+      NEET/JEE and more, and book a free demo class. Please enable JavaScript to use FindMyTutor.</p>
+  </noscript>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

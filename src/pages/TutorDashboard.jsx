@@ -25,10 +25,12 @@ import {
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import './TutorDashboard.css'
+import { useSeo } from '../lib/seo'
 
 const splitList = (text) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
 export default function TutorDashboard() {
+  useSeo({ title: 'Tutor Dashboard', noindex: true });
   const { user, profile, role, loading } = useAuth();
 
   if (loading) return <LoadingState />;

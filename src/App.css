@@ -2553,7 +2553,7 @@
 .tutorful-footer {
   background-color: #D1FAE5;
   position: relative;
-  padding: 7.5rem 2rem 3rem;
+  padding: 4.5rem 2rem 1rem;
   overflow: hidden;
   color: #044E3B;
   font-family: 'Inter', system-ui, sans-serif;
@@ -2561,21 +2561,19 @@
 }
 
 .tutorful-footer-watermark {
-  position: absolute;
-  top: 45px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: clamp(6rem, 14vw, 16rem);
+  position: relative;
+  display: block;
+  max-width: 1280px;
+  margin: 2.5rem auto 0;
+  font-size: clamp(3.5rem, 14vw, 15rem);
   font-weight: 900;
-  color: rgba(4, 78, 59, 0.095);
+  color: rgba(4, 78, 59, 0.12);
   letter-spacing: -0.04em;
   font-family: 'Farro', 'Inter', system-ui, sans-serif;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  line-height: 0.85;
-  z-index: 1;
-  width: 100%;
+  line-height: 1;
   text-align: center;
 }
 
@@ -2919,7 +2917,8 @@
   }
 
   .tutorful-footer-watermark {
-    font-size: 6rem;
+    font-size: 14vw;
+    margin-top: 1.5rem;
   }
 }
 
@@ -3268,11 +3267,10 @@
   align-items: center;
   text-align: center;
   gap: 0.6rem;
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: 20px;
+  background: transparent;
+  border: none;
   padding: 3rem 2rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: none;
 }
 .empty-results-box h3 {
   margin: 0.4rem 0 0;
@@ -3306,7 +3304,132 @@
 /* Homepage specializations: 12 cards, 4 per row on wide screens. */
 .categories-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem; }
 .category-card { align-items: flex-start; padding: 1.15rem 1.2rem; gap: 1rem; }
-.category-card:hover { transform: translateY(-2px); }
-.category-card .cat-icon-wrapper { width: 44px; height: 44px; }
+/* Hover never moves the card itself (a moving card slips out from under the cursor and
+   flickers). Only the shadow, border and the icon inside animate. */
+.category-card {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.category-card:hover {
+  transform: none;
+  border-color: #10B981;
+  box-shadow: 0 10px 24px -12px rgba(4, 78, 59, 0.28);
+}
+.category-card .cat-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+.category-card .cat-icon-wrapper svg { transition: color 0.25s ease, fill 0.25s ease; }
+.category-card:hover .cat-icon-wrapper {
+  background: #047857;
+  transform: scale(1.06);
+}
+.category-card:hover .cat-icon-wrapper svg { color: #FFFFFF !important; fill: #FFFFFF; }
+/* Equal-height cards with the tutor count lined up at the bottom of each row. */
+.category-card .cat-details { flex: 1; display: flex; flex-direction: column; align-self: stretch; }
+.category-card .cat-count { margin-top: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .category-card, .category-card .cat-icon-wrapper, .category-card .cat-icon-wrapper svg { transition: none; }
+  .category-card:hover .cat-icon-wrapper { transform: none; }
+}
 .category-card .cat-details h3 { font-size: 1.02rem; line-height: 1.3; }
 .category-card .cat-details p { margin: 0.3rem 0 0.5rem; line-height: 1.45; font-size: 0.82rem; }
+
+/* ==========================================
+   LEGAL PAGES (Privacy, Cookies, Terms)
+   ========================================== */
+.legal-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+  padding-top: 3rem;
+  padding-bottom: 5rem;
+}
+.legal-aside {
+  position: sticky;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.legal-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.legal-tab {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.legal-tab:hover { background: #ECFDF5; color: #044E3B; }
+.legal-tab.active { background: #044E3B; color: #fff; }
+.legal-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border-left: 2px solid #E2E8F0;
+  padding-left: 1rem;
+}
+.legal-toc-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94A3B8;
+}
+.legal-toc a {
+  padding: 0.3rem 0;
+  font-size: 0.9rem;
+  color: #64748B;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.legal-toc a:hover { color: #044E3B; }
+.legal-article {
+  max-width: 760px;
+  color: #334155;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.legal-intro {
+  font-size: 1.1rem;
+  color: #1E293B;
+  margin: 0 0 2rem;
+}
+.legal-section {
+  scroll-margin-top: 110px;
+  padding: 1.5rem 0;
+  border-top: 1px solid #E2E8F0;
+}
+.legal-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+  color: #064E3B;
+}
+.legal-section p { margin: 0 0 0.75rem; }
+.legal-section ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.legal-section strong { color: #1E293B; }
+.legal-article a {
+  color: #047857;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .legal-layout { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.5rem; }
+  .legal-aside { position: static; }
+  .legal-tabs { flex-direction: row; flex-wrap: wrap; }
+  .legal-toc { display: none; }
+}

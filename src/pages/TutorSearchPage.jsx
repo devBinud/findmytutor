@@ -13,10 +13,41 @@ import { useVerifiedTutors } from '../lib/hooks'
 import { tutorRating } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState } from '../components/PageState'
+import { useSeo, breadcrumbJsonLd } from '../lib/seo'
 
 export default function TutorSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { tutors, loading } = useVerifiedTutors();
+
+  // SEO follows the URL (?subject= / ?location=), so links like
+  // /tutors?subject=Physics&location=Guwahati get their own title and canonical.
+  const seoSubject = (searchParams.get('subject') || '').trim();
+  const seoLocation = (searchParams.get('location') || '').trim();
+  const seoPlace = seoLocation && seoLocation.toLowerCase() !== 'online' ? `in ${seoLocation}` : (seoLocation ? 'online' : 'in Assam');
+  const seoTitle = `${seoSubject ? `${seoSubject} Tutors` : 'Home & Online Tutors'} ${seoPlace}`;
+  const seoQuery = new URLSearchParams();
+  if (seoSubject) seoQuery.set('subject', seoSubject);
+  if (seoLocation) seoQuery.set('location', seoLocation);
+  const seoPath = `/tutors${seoQuery.toString() ? `?${seoQuery}` : ''}`;
+  useSeo({
+    title: seoTitle,
+    description: `Compare verified ${seoSubject ? `${seoSubject} ` : ''}tutors ${seoPlace}. See qualifications, teaching mode, fees and reviews, then book a free demo class on FindMyTutor.`,
+    path: seoPath,
+    jsonLd: [
+      breadcrumbJsonLd([{ name: 'Home', path: '/' }, { name: seoTitle, path: seoPath }]),
+      ...(tutors.length ? [{
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: seoTitle,
+        itemListElement: tutors.slice(0, 30).map((t, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          url: `https://findmytutor-sigma.vercel.app/tutor/${t.id}`,
+          name: t.name,
+        })),
+      }] : []),
+    ],
+  });
 
   // Filter States
   const [subjectFilter, setSubjectFilter] = useState(searchParams.get('subject') || '');
@@ -74,7 +105,7 @@ export default function TutorSearchPage() {
         <div className="fmt-container-inner">
           <h1 className="page-title">Find & Compare Verified Tutors</h1>
           <p className="page-subtitle">
-            Browse qualified local & online teachers. Filter by subject, price, and location to book a free demo class.
+            Every tutor is verified. Try a free class before you decide.
           </p>
         </div>
       </div>

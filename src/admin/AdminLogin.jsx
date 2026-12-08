@@ -7,10 +7,12 @@ import { db, loginWithEmail, logoutUser } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { recordLogin } from '../lib/db';
 import './admin.css';
+import { useSeo } from '../lib/seo'
 
 // Admin access = a Firebase Auth account whose users/{uid} document has role "admin".
 // That role can only be set from the Firebase console (firestore.rules block it from the app).
 export default function AdminLogin() {
+  useSeo({ title: 'Admin Login', noindex: true });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);

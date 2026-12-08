@@ -33,10 +33,23 @@ import { tutorRating } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { FadeUp, StaggerContainer, StaggerItem } from '../components/Animated'
 import heroRightImg from '../assets/hero_rightside.jpg'
+import { useSeo, DEFAULT_DESCRIPTION, SITE_URL } from '../lib/seo'
 
 export default function HomePage() {
   const navigate = useNavigate();
   const { tutors } = useVerifiedTutors();
+  useSeo({
+    description: DEFAULT_DESCRIPTION,
+    path: '/',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'FindMyTutor – Verified Home & Online Tutors in Assam',
+      url: `${SITE_URL}/`,
+      about: 'Home tuition and online tutoring marketplace for students and parents in Assam, India',
+      inLanguage: 'en-IN',
+    },
+  });
 
   // Search state
   const [searchSubject, setSearchSubject] = useState('');
@@ -72,8 +85,12 @@ export default function HomePage() {
         <div className="tutorful-hero-right">
           <img
             src={heroRightImg}
-            alt="FindMyTutor Hero Visual"
+            alt="Student learning with a home tutor – find verified tutors in Assam on FindMyTutor"
             className="hero-right-img-full"
+            fetchPriority="high"
+            decoding="async"
+            width={1920}
+            height={1280}
           />
         </div>
 
@@ -213,9 +230,9 @@ export default function HomePage() {
                 <div className="cat-details">
                   <h3>{title}</h3>
                   <p>{desc}</p>
-                  <span className="cat-count">
-                    {count > 0 ? `${count} verified ${count === 1 ? 'tutor' : 'tutors'}` : 'Tutors joining soon'}
-                  </span>
+                  {count > 0 && (
+                    <span className="cat-count">{count} verified {count === 1 ? 'tutor' : 'tutors'}</span>
+                  )}
                 </div>
               </Link>
             ))}

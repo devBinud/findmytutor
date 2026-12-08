@@ -8,6 +8,7 @@ import { useAuth, homeForRole } from '../context/AuthContext';
 import { recordLogin, ROLES } from '../lib/db';
 import { toast } from 'sonner';
 import './LoginPage.css';
+import { useSeo } from '../lib/seo'
 
 // Only allow in-app redirects (never to another site).
 function safeNext(next) {
@@ -15,6 +16,7 @@ function safeNext(next) {
 }
 
 export default function LoginPage() {
+  useSeo({ title: 'Log in or Sign up', noindex: true });
   const [searchParams] = useSearchParams();
   const next = safeNext(searchParams.get('next'));
   const [mode, setMode] = useState(searchParams.get('mode') === 'signup' ? 'signup' : 'login');

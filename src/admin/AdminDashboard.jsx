@@ -15,6 +15,7 @@ import {
 import Avatar from '../components/Avatar';
 import AdminSkeleton from './AdminSkeleton';
 import './admin.css';
+import { useSeo } from '../lib/seo'
 
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
@@ -31,6 +32,7 @@ function downloadCsv(filename, headers, rows) {
 }
 
 export default function AdminDashboard() {
+  useSeo({ title: 'Admin', noindex: true });
   const navigate = useNavigate();
   const { role, loading } = useAuth();
 

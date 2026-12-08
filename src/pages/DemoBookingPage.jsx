@@ -7,8 +7,10 @@ import { useTutor } from '../lib/hooks'
 import { createBooking, tutorRating, LEARNER_ROLES, VERIFICATION } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
+import { useSeo } from '../lib/seo'
 
 export default function DemoBookingPage() {
+  useSeo({ title: 'Book a Free Demo Class', noindex: true });
   const { tutorId } = useParams();
   const { user, profile, role, loading: authLoading } = useAuth();
   const { tutor, loading } = useTutor(tutorId);

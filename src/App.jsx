@@ -11,6 +11,7 @@ import DemoBookingPage from './pages/DemoBookingPage'
 import ChatPage from './pages/ChatPage'
 import TutorDashboard from './pages/TutorDashboard'
 import PhilosophyPage from './pages/PhilosophyPage'
+import LegalPage from './pages/LegalPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import PostRequirementPage from './pages/PostRequirementPage'
 
@@ -87,6 +88,9 @@ function App() {
           <Route path="/my-bookings" element={<MyBookingsPage />} />
           <Route path="/post-requirement" element={<PostRequirementPage />} />
           <Route path="/faqs" element={<PhilosophyPage />} />
+          <Route path="/privacy-policy" element={<LegalPage />} />
+          <Route path="/cookie-policy" element={<LegalPage />} />
+          <Route path="/terms" element={<LegalPage />} />
         </Routes>
       </main>
 
