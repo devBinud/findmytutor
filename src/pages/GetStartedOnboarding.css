@@ -1,0 +1,363 @@
+/* ==========================================
+   GET STARTED ONBOARDING - TUTORFUL STYLE UI
+   ========================================== */
+
+.onboarding-page-wrapper {
+  min-height: 100vh;
+  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Header Top Bar */
+.onboarding-top-bar {
+  width: 100%;
+  background: #FFFFFF;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.onboarding-header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.onboarding-brand {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+}
+
+.onboarding-brand-name {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #034E3B;
+  letter-spacing: -0.04em;
+  font-family: 'Farro', sans-serif, system-ui;
+}
+
+.onboarding-brand-name span {
+  color: #10B981;
+}
+
+.onboarding-trust-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.trust-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.trust-text {
+  font-size: 0.85rem;
+  color: #374151;
+}
+
+.trust-text strong {
+  color: #047857;
+}
+
+/* Progress Bar */
+.onboarding-progress-track {
+  width: 100%;
+  height: 4px;
+  background: #E5E7EB;
+  position: relative;
+  overflow: hidden;
+}
+
+.onboarding-progress-fill {
+  height: 100%;
+  background: #22C55E;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Body Container */
+.onboarding-body {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 3rem 1.5rem 4rem 1.5rem;
+}
+
+.onboarding-container {
+  width: 100%;
+  max-width: 720px;
+  text-align: center;
+}
+
+/* Header Text */
+.onboarding-title-area {
+  margin-bottom: 2.25rem;
+}
+
+.onboarding-main-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: #034E3B;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.75rem 0;
+  line-height: 1.15;
+}
+
+.onboarding-sub-title {
+  font-size: 1.15rem;
+  color: #4B5563;
+  margin: 0 auto;
+  max-width: 580px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.onboarding-step-indicator {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #6B7280;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Animated Card Frame */
+.onboarding-card-frame {
+  position: relative;
+  min-height: 380px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.onboarding-step-card {
+  width: 100%;
+}
+
+.onboarding-question {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #034E3B;
+  margin: 0 0 2rem 0;
+  letter-spacing: -0.02em;
+}
+
+/* Options List */
+.onboarding-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.onboarding-choice-btn {
+  width: 100%;
+  padding: 1.1rem 1.75rem;
+  background: #FFFFFF;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1F2937;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.onboarding-choice-btn:hover {
+  border-color: #047857;
+  background: #F0FDF4;
+  color: #047857;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.08);
+}
+
+.onboarding-choice-btn.selected {
+  border-color: #047857;
+  background: #ECFDF5;
+  color: #047857;
+}
+
+/* Custom Input Forms for Detailed Tutor Registration */
+.tutor-custom-form-block {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.onboarding-input-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  text-align: left;
+}
+
+.onboarding-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.onboarding-input-group label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1F2937;
+}
+
+.onboarding-input-group input,
+.onboarding-input-group select,
+.onboarding-input-group textarea {
+  width: 100%;
+  padding: 0.9rem 1.15rem;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: #111827;
+  background: #FFFFFF;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.onboarding-input-group input:focus,
+.onboarding-input-group select:focus,
+.onboarding-input-group textarea:focus {
+  outline: none;
+  border-color: #047857;
+  box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+}
+
+.onboarding-continue-btn {
+  width: 100%;
+  padding: 1.1rem;
+  background: #047857;
+  color: #FFFFFF;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  margin-top: 0.75rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+}
+
+.onboarding-continue-btn:hover {
+  background: #065F46;
+  transform: translateY(-1px);
+}
+
+.onboarding-continue-btn.finalize {
+  background: #10B981;
+}
+
+.onboarding-continue-btn.finalize:hover {
+  background: #059669;
+}
+
+/* Navigation Row */
+.onboarding-nav-row {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid #E5E7EB;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.onboarding-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 9999px;
+  border: 1.5px solid #034E3B;
+  background: #FFFFFF;
+  color: #034E3B;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.onboarding-back-btn:hover {
+  background: #F0FDF4;
+  transform: translateX(-2px);
+}
+
+.onboarding-footer-login {
+  font-size: 0.95rem;
+  color: #4B5563;
+  font-weight: 500;
+}
+
+.onboarding-login-link {
+  color: #047857;
+  font-weight: 700;
+  text-decoration: underline;
+  margin-left: 0.25rem;
+  transition: color 0.15s ease;
+}
+
+.onboarding-login-link:hover {
+  color: #065F46;
+}
+
+/* Floating Bottom Help Widget */
+.onboarding-bottom-widget {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1000;
+}
+
+.onboarding-help-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.4rem;
+  background: #044E3B;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 20px rgba(4, 78, 59, 0.35);
+  transition: all 0.2s ease;
+}
+
+.onboarding-help-pill:hover {
+  background: #033C2D;
+  transform: translateY(-2px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .onboarding-main-title {
+    font-size: 2rem;
+  }
+  
+  .onboarding-question {
+    font-size: 1.5rem;
+  }
+  
+  .onboarding-choice-btn {
+    padding: 0.95rem 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .onboarding-trust-badge {
+    display: none;
+  }
+}

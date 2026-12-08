@@ -1,0 +1,211 @@
+import { useState, useEffect, useRef } from 'react'
+import { useSearchParams, Link } from 'react-router-dom'
+import { FaPaperPlane, FaCommentDots } from 'react-icons/fa6'
+import { toast } from 'sonner'
+import { useAuth } from '../context/AuthContext'
+import {
+  subscribeMyConversations, subscribeMessages, sendMessage, ensureConversation,
+  ensureConversationForBooking, getTutor, toDate, LEARNER_ROLES,
+} from '../lib/db'
+import Avatar from '../components/Avatar'
+import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
+
+const timeOf = (ts) => toDate(ts)?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) || '';
+
+export default function ChatPage() {
+  const { user, profile, loading } = useAuth();
+  const [searchParams] = useSearchParams();
+
+  if (loading) return <LoadingState />;
+  if (!user) {
+    const next = `/chat${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+    return <SignInRequired next={next} text="Log in to message tutors and keep all your conversations in one place." />;
+  }
+  if (!profile) {
+    return <MessageState title="Finish setting up your account" text="Tell us a little about yourself first." actionTo="/get-started" actionLabel="Continue" />;
+  }
+  return <Chat user={user} profile={profile} />;
+}
+
+function Chat({ user, profile }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTutorId = searchParams.get('tutorId');
+  const requestedBookingId = searchParams.get('booking');
+
+  const [conversations, setConversations] = useState([]);
+  const [convLoading, setConvLoading] = useState(true);
+  const [activeConvId, setActiveConvId] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [messageText, setMessageText] = useState('');
+  const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  useEffect(() => subscribeMyConversations(
+    user.uid,
+    (list) => { setConversations(list); setConvLoading(false); },
+    (err) => { console.warn('Conversations failed to load:', err); setConvLoading(false); }
+  ), [user.uid]);
+
+  // Open a thread from a link: ?tutorId= (parent messaging a tutor) or ?booking= (tutor messaging a parent).
+  useEffect(() => {
+    let cancelled = false;
+    async function open() {
+      try {
+        let id = null;
+        if (requestedTutorId && LEARNER_ROLES.includes(profile.role) && requestedTutorId !== user.uid) {
+          const tutor = await getTutor(requestedTutorId);
+          if (!tutor) throw new Error('Tutor not found');
+          id = await ensureConversation({ parent: { uid: user.uid, name: profile.name || user.displayName }, tutor });
+        } else if (requestedBookingId) {
+          id = await ensureConversationForBooking(requestedBookingId);
+        }
+        if (id && !cancelled) {
+          setActiveConvId(id);
+          setSearchParams({}, { replace: true });
+        }
+      } catch (err) {
+        if (!cancelled) toast.error('Could not open conversation', { description: err.message });
+      }
+    }
+    if (requestedTutorId || requestedBookingId) open();
+    return () => { cancelled = true; };
+  }, [requestedTutorId, requestedBookingId, profile, user, setSearchParams]);
+
+  // Default to the most recent thread.
+  const currentConvId = activeConvId || conversations[0]?.id || null;
+
+  useEffect(() => {
+    if (!currentConvId) return undefined;
+    return subscribeMessages(currentConvId, setMessages, (err) => console.warn('Messages failed to load:', err));
+  }, [currentConvId]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+  // The person on the other side of a thread, from the viewer's point of view.
+  const otherParty = (conv) => (conv.tutorId === user.uid
+    ? { name: conv.parentName, photo: '', subtitle: 'Parent / Student' }
+    : { name: conv.tutorName, photo: conv.tutorPhoto, subtitle: 'Tutor' });
+
+  const activeConv = conversations.find((c) => c.id === currentConvId);
+  const other = activeConv ? otherParty(activeConv) : null;
+  const viewerIsTutor = activeConv?.tutorId === user.uid;
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+    if (!messageText.trim() || !activeConv || sending) return;
+    setSending(true);
+    try {
+      await sendMessage(activeConv.id, user.uid, messageText);
+      setMessageText('');
+    } catch (err) {
+      toast.error('Message not sent', { description: err.message });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="fmt-chat-page">
+      <div className="fmt-container-inner chat-layout-card">
+        <aside className="chat-sidebar">
+          <div className="chat-sidebar-header">
+            <h3><FaCommentDots style={{ marginRight: '6px', color: '#044E3B' }} /> Messages</h3>
+          </div>
+
+          <div className="conv-list">
+            {convLoading ? (
+              <LoadingState text="Loading..." />
+            ) : conversations.length === 0 ? (
+              <p style={{ padding: '1rem', color: '#64748B', fontSize: '0.9rem' }}>
+                No conversations yet. {LEARNER_ROLES.includes(profile.role) && <>Open a tutor&apos;s profile and tap <strong>Message Tutor</strong>.</>}
+              </p>
+            ) : conversations.map((conv) => {
+              const person = otherParty(conv);
+              return (
+                <div
+                  key={conv.id}
+                  className={`conv-item ${conv.id === currentConvId ? 'selected' : ''}`}
+                  onClick={() => setActiveConvId(conv.id)}
+                >
+                  <Avatar src={person.photo} name={person.name} className="conv-avatar" />
+                  <div className="conv-info">
+                    <div className="conv-title-row">
+                      <span className="tutor-name">{person.name}</span>
+                      <span className="msg-time">{timeOf(conv.updatedAt)}</span>
+                    </div>
+                    <p className="last-msg-preview">{conv.lastMessage || 'No messages yet'}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        <main className="chat-main">
+          {activeConv ? (
+            <>
+              <div className="chat-header-bar">
+                <div className="chat-user-details">
+                  <Avatar src={other.photo} name={other.name} className="chat-header-avatar" />
+                  <div>
+                    <h3 className="chat-tutor-name">{other.name}</h3>
+                    <p className="chat-tutor-title">{other.subtitle}</p>
+                  </div>
+                </div>
+
+                <div className="chat-context-pill">
+                  {viewerIsTutor ? (
+                    <Link to="/tutor/dashboard" className="btn-xs-link">Open Dashboard</Link>
+                  ) : (
+                    <>
+                      <Link to={`/tutor/${activeConv.tutorId}`} className="btn-xs-link">View Profile</Link>
+                      <Link to={`/book-demo/${activeConv.tutorId}`} className="btn-xs-link">Book Demo</Link>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="chat-messages-area">
+                {messages.length === 0 && (
+                  <p style={{ textAlign: 'center', color: '#94A3B8', margin: '2rem 0' }}>
+                    Say hello to {other.name}. Please keep conversations respectful and on the platform.
+                  </p>
+                )}
+                {messages.map((msg) => (
+                  <div key={msg.id} className={`message-bubble-wrapper ${msg.senderUid === user.uid ? 'outgoing' : 'incoming'}`}>
+                    <div className="message-bubble">
+                      <p className="msg-text">{msg.text}</p>
+                      <span className="msg-timestamp">{timeOf(msg.createdAt)}</span>
+                    </div>
+                  </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <form onSubmit={handleSendMessage} className="chat-input-bar">
+                <input
+                  type="text"
+                  placeholder={`Write a message to ${other.name}...`}
+                  value={messageText}
+                  maxLength={2000}
+                  onChange={(e) => setMessageText(e.target.value)}
+                />
+                <button type="submit" className="btn-send" disabled={sending}>
+                  <FaPaperPlane /> Send
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="empty-chat-state">
+              <FaCommentDots size={48} color="#94A3B8" />
+              <h3>Select a Conversation</h3>
+              <p>Pick a conversation from the left panel.</p>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}

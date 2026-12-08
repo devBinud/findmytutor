@@ -1,0 +1,182 @@
+rules_version = '2';
+
+// FindMyTutor Firestore security rules.
+// The app's data layer is src/lib/db.js; every query it runs is allowed by these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function userDoc(id) { return /databases/$(database)/documents/users/$(id); }
+    function isAdmin() {
+      return signedIn() && exists(userDoc(uid())) && get(userDoc(uid())).data.role == 'admin';
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function onlyChanged(keys) { return changed().hasOnly(keys); }
+    function isString(v, maxLen) { return v is string && v.size() <= maxLen; }
+
+    function bookingStatuses() {
+      return ['Demo Requested', 'Demo Confirmed', 'Demo Completed', 'Interested',
+              'Deal Finalized', 'Not Converted', 'Cancelled'];
+    }
+    function reviewableStatuses() {
+      return ['Demo Completed', 'Interested', 'Deal Finalized', 'Not Converted'];
+    }
+
+    // ------------------------------------------------------------------ users
+    // Private account data (role, phone). The role is chosen once at signup and
+    // cannot be changed from the app; "admin" can only be set in the Firebase console.
+    match /users/{userId} {
+      allow read: if signedIn() && (uid() == userId || isAdmin());
+      allow create: if signedIn() && uid() == userId
+        && request.resource.data.role in ['parent', 'student', 'tutor', 'org']
+        && isString(request.resource.data.name, 120);
+      allow update: if signedIn() && uid() == userId
+        && request.resource.data.role == resource.data.role;
+      allow update, delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------------- tutors
+    // Public profiles. Doc id == the tutor's uid.
+    match /tutors/{tutorId} {
+      allow read: if true;
+
+      // Registration: always starts Pending with an empty rating.
+      allow create: if signedIn() && uid() == tutorId
+        && getAfter(userDoc(tutorId)).data.role == 'tutor'
+        && request.resource.data.verificationStatus == 'Pending'
+        && request.resource.data.ratingSum == 0
+        && request.resource.data.reviewCount == 0
+        && isString(request.resource.data.name, 120)
+        && isString(request.resource.data.bio, 1500);
+
+      // The tutor edits their own profile, but never verification or ratings.
+      allow update: if signedIn() && uid() == tutorId
+        && onlyChanged(['name', 'title', 'photo', 'location', 'experience', 'classes', 'subjects',
+                        'qualifications', 'achievements', 'bio', 'teachingMode', 'hourlyPrice',
+                        'monthlyPrice', 'freeDemo', 'demoDuration', 'availableSlots', 'languages',
+                        'updatedAt'])
+        && isString(request.resource.data.bio, 1500);
+
+      // A parent adds their review's rating to the aggregate, in the same batch as the review.
+      allow update: if signedIn()
+        && onlyChanged(['ratingSum', 'reviewCount', 'lastReviewId'])
+        && !exists(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId))
+        && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.tutorId == tutorId
+        && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.authorUid == uid()
+        && request.resource.data.reviewCount == resource.data.get('reviewCount', 0) + 1
+        && request.resource.data.ratingSum == resource.data.get('ratingSum', 0)
+             + getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.rating;
+
+      // Admins verify / reject tutors and can fix anything.
+      allow update, delete: if isAdmin();
+    }
+
+    // --------------------------------------------------------------- bookings
+    // Contains the parent's phone: visible only to that parent, the booked tutor and admins.
+    match /bookings/{bookingId} {
+      allow read: if signedIn()
+        && (resource.data.parentUid == uid() || resource.data.tutorId == uid() || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && request.resource.data.tutorId != uid()
+        && request.resource.data.status == 'Demo Requested'
+        && get(userDoc(uid())).data.role in ['parent', 'student', 'org']
+        && get(/databases/$(database)/documents/tutors/$(request.resource.data.tutorId)).data.verificationStatus == 'Verified'
+        && isString(request.resource.data.phone, 20)
+        && isString(request.resource.data.notes, 1000);
+
+      // Tutor moves the booking through its lifecycle.
+      allow update: if signedIn() && resource.data.tutorId == uid()
+        && onlyChanged(['status', 'updatedAt'])
+        && request.resource.data.status in bookingStatuses();
+
+      // Parent can cancel before the demo happens.
+      allow update: if signedIn() && resource.data.parentUid == uid()
+        && onlyChanged(['status', 'updatedAt'])
+        && request.resource.data.status == 'Cancelled'
+        && resource.data.status in ['Demo Requested', 'Demo Confirmed'];
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------------- reviews
+    // One review per booking (doc id == booking id), only after the demo took place.
+    match /reviews/{bookingId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.authorUid == uid()
+        && request.resource.data.bookingId == bookingId
+        && get(/databases/$(database)/documents/bookings/$(bookingId)).data.parentUid == uid()
+        && get(/databases/$(database)/documents/bookings/$(bookingId)).data.tutorId == request.resource.data.tutorId
+        && get(/databases/$(database)/documents/bookings/$(bookingId)).data.status in reviewableStatuses()
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && isString(request.resource.data.comment, 1000)
+        && request.resource.data.comment.size() > 0
+        && isString(request.resource.data.authorName, 80);
+      allow update, delete: if isAdmin();
+    }
+
+    // ----------------------------------------------------------- requirements
+    // Tuition requirements from parents/students. Private to the owner and admins for now;
+    // the paid-lead feature will add a limited tutor preview later.
+    match /requirements/{reqId} {
+      allow read: if signedIn() && (resource.data.parentUid == uid() || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && request.resource.data.status == 'Open';
+      allow update: if signedIn() && resource.data.parentUid == uid()
+        && onlyChanged(['status', 'updatedAt'])
+        && request.resource.data.status in ['Open', 'Closed'];
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------------------------------------------------------- conversations
+    // Doc id == parentUid_tutorId. Only the two participants can read or write.
+    match /conversations/{convId} {
+      function isParticipant() { return signedIn() && uid() in resource.data.participants; }
+
+      // resource == null lets a participant check whether their thread exists yet.
+      allow get: if signedIn() && (resource == null || isParticipant() || isAdmin());
+      allow list: if isParticipant() || isAdmin();
+
+      allow create: if signedIn()
+        && convId == request.resource.data.parentUid + '_' + request.resource.data.tutorId
+        && request.resource.data.participants == [request.resource.data.parentUid, request.resource.data.tutorId]
+        && request.resource.data.parentUid != request.resource.data.tutorId
+        && exists(/databases/$(database)/documents/tutors/$(request.resource.data.tutorId))
+        && (
+          // a parent/student starts a thread with a tutor
+          request.resource.data.parentUid == uid()
+          // or a tutor starts one with a parent who booked them
+          || (request.resource.data.tutorId == uid()
+              && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.parentUid == request.resource.data.parentUid
+              && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tutorId == uid())
+        );
+
+      allow update: if isParticipant()
+        && onlyChanged(['lastMessage', 'lastSenderUid', 'updatedAt'])
+        && request.resource.data.lastSenderUid == uid();
+
+      match /messages/{messageId} {
+        function inThread() {
+          return signedIn()
+            && uid() in get(/databases/$(database)/documents/conversations/$(convId)).data.participants;
+        }
+        allow read: if inThread() || isAdmin();
+        allow create: if inThread()
+          && request.resource.data.senderUid == uid()
+          && isString(request.resource.data.text, 2000)
+          && request.resource.data.text.size() > 0;
+      }
+    }
+
+    // Anything not listed above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

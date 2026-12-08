@@ -1,0 +1,412 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  FaCalendarCheck, FaFileCsv, FaMagnifyingGlass, FaEye, FaXmark, FaCheck,
+  FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan,
+} from 'react-icons/fa6';
+import { toast } from 'sonner';
+import AdminLayout from './AdminLayout';
+import { useAuth } from '../context/AuthContext';
+import {
+  subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, setTutorVerification,
+  updateRequirementStatus, connectionSummary, tutorRating, formatDate,
+  BOOKING_STATUS, VERIFICATION, CONNECTION_FEE,
+} from '../lib/db';
+import Avatar from '../components/Avatar';
+import './admin.css';
+
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+function downloadCsv(filename, headers, rows) {
+  const content = [headers, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export default function AdminDashboard() {
+  const navigate = useNavigate();
+  const { role, loading } = useAuth();
+
+  useEffect(() => {
+    if (!loading && role !== 'admin') navigate('/admin/login', { replace: true });
+  }, [loading, role, navigate]);
+
+  if (loading || role !== 'admin') {
+    return <div style={{ padding: '4rem', textAlign: 'center', color: '#64748B' }}>Checking admin access...</div>;
+  }
+  return <AdminPanel />;
+}
+
+function AdminPanel() {
+  const [activeTab, setActiveTab] = useState('tutors');
+  const [tutors, setTutors] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [requirements, setRequirements] = useState([]);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [verificationFilter, setVerificationFilter] = useState('All');
+  const [selectedTutor, setSelectedTutor] = useState(null);
+
+  const onErr = (what) => (err) => {
+    console.warn(`${what} failed to load:`, err);
+    toast.error(`Could not load ${what}`, { description: err.message });
+  };
+  useEffect(() => subscribeAllTutors(setTutors, onErr('tutors')), []);
+  useEffect(() => subscribeAllBookings(setBookings, onErr('bookings')), []);
+  useEffect(() => subscribeAllRequirements(setRequirements, onErr('requirements')), []);
+
+  const bookingsByTutor = useMemo(() => {
+    const map = {};
+    bookings.forEach((b) => { (map[b.tutorId] ||= []).push(b); });
+    return map;
+  }, [bookings]);
+
+  const metrics = useMemo(() => {
+    let paidConnections = 0;
+    Object.values(bookingsByTutor).forEach((list) => { paidConnections += connectionSummary(list).paidCount; });
+    return {
+      totalTutors: tutors.length,
+      verifiedTutors: tutors.filter((t) => t.verificationStatus === VERIFICATION.VERIFIED).length,
+      pendingTutors: tutors.filter((t) => t.verificationStatus === VERIFICATION.PENDING).length,
+      totalBookings: bookings.length,
+      finalized: bookings.filter((b) => b.status === BOOKING_STATUS.FINALIZED).length,
+      openRequirements: requirements.filter((r) => r.status === 'Open').length,
+      feesDue: paidConnections * CONNECTION_FEE,
+    };
+  }, [tutors, bookings, requirements, bookingsByTutor]);
+
+  const handleVerifyTutor = async (tutor, status) => {
+    try {
+      await setTutorVerification(tutor.id, status);
+      toast.success(`${tutor.name}: ${status}`);
+    } catch (err) {
+      toast.error('Could not update verification', { description: err.message });
+    }
+  };
+
+  const filteredTutors = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return tutors.filter((t) => {
+      const matchesVerification = verificationFilter === 'All' || t.verificationStatus === verificationFilter;
+      const hay = `${t.name} ${t.title} ${t.location} ${(t.subjects || []).join(' ')}`.toLowerCase();
+      return matchesVerification && hay.includes(q);
+    });
+  }, [tutors, searchQuery, verificationFilter]);
+
+  const handleExportCSV = () => {
+    const date = new Date().toISOString().slice(0, 10);
+    if (activeTab === 'bookings') {
+      downloadCsv(`FindMyTutor_Bookings_${date}.csv`,
+        ['Booking ID', 'Created', 'Tutor', 'Parent', 'Student', 'Phone', 'Subject', 'Grade', 'Mode', 'Slot', 'Status'],
+        bookings.map((b) => [b.id, formatDate(b.createdAt, true), b.tutorName, b.parentName, b.studentName, b.phone, b.subject, b.grade, b.mode, b.timeSlot, b.status]));
+    } else if (activeTab === 'requirements') {
+      downloadCsv(`FindMyTutor_Requirements_${date}.csv`,
+        ['ID', 'Posted', 'Name', 'Email', 'Role', 'Level', 'Mode', 'Start', 'Status'],
+        requirements.map((r) => [r.id, formatDate(r.createdAt, true), r.parentName, r.parentEmail, r.role, r.level, r.learningMode, r.startDate, r.status]));
+    } else {
+      downloadCsv(`FindMyTutor_Tutors_${date}.csv`,
+        ['Tutor ID', 'Name', 'Title', 'Location', 'Rating', 'Reviews', 'Hourly Price', 'Verification', 'Finalized Connections'],
+        tutors.map((t) => [t.id, t.name, t.title, t.location, tutorRating(t).label, t.reviewCount || 0, t.hourlyPrice, t.verificationStatus, connectionSummary(bookingsByTutor[t.id]).finalized]));
+    }
+  };
+
+  return (
+    <AdminLayout activeTab={activeTab} onTabChange={setActiveTab}>
+      <div className="admin-page-header">
+        <div className="admin-header-title">
+          <h1>FindMyTutor Admin Control Center</h1>
+          <p>Tutor verification, demo bookings, requirements & connection fees</p>
+        </div>
+        <div className="admin-actions-group">
+          <button onClick={handleExportCSV} className="admin-btn-secondary">
+            <FaFileCsv /> Export {activeTab === 'bookings' ? 'Bookings' : activeTab === 'requirements' ? 'Requirements' : 'Tutors'} CSV
+          </button>
+        </div>
+      </div>
+
+      <div className="admin-stats-grid">
+        <div className="admin-stat-card ref-style">
+          <div className="admin-stat-icon total-blue"><FaGraduationCap /></div>
+          <div className="admin-stat-info">
+            <p className="stat-label">Tutors ({metrics.pendingTutors} pending)</p>
+            <h3 className="stat-value">{metrics.totalTutors}</h3>
+          </div>
+        </div>
+        <div className="admin-stat-card ref-style">
+          <div className="admin-stat-icon confirmed-green"><FaShieldHalved /></div>
+          <div className="admin-stat-info">
+            <p className="stat-label">Verified Tutors</p>
+            <h3 className="stat-value">{metrics.verifiedTutors}</h3>
+          </div>
+        </div>
+        <div className="admin-stat-card ref-style">
+          <div className="admin-stat-icon pending-pink"><FaCalendarCheck /></div>
+          <div className="admin-stat-info">
+            <p className="stat-label">Demo Bookings ({metrics.finalized} enrolled)</p>
+            <h3 className="stat-value">{metrics.totalBookings}</h3>
+          </div>
+        </div>
+        <div className="admin-stat-card ref-style">
+          <div className="admin-stat-icon confirmed-green"><FaCoins /></div>
+          <div className="admin-stat-info">
+            <p className="stat-label">Connection Fees Due (not collected)</p>
+            <h3 className="stat-value">₹{metrics.feesDue}</h3>
+          </div>
+        </div>
+      </div>
+
+      {activeTab === 'bookings' && <BookingsTable bookings={bookings} />}
+      {activeTab === 'requirements' && <RequirementsTable requirements={requirements} />}
+      {activeTab === 'settings' && (
+        <div className="admin-table-container" style={{ padding: '1.5rem' }}>
+          <h3 style={{ marginTop: 0 }}>Platform Rules</h3>
+          <ul style={{ lineHeight: 1.8, color: '#334155' }}>
+            <li>New tutors start as <strong>Pending</strong> and are hidden from search until verified here.</li>
+            <li>First 2 finalized connections per tutor are free; ₹{CONNECTION_FEE} per connection after that (payments not yet integrated).</li>
+            <li>Reviews can only be written by a parent whose demo with that tutor has taken place, once per booking.</li>
+            <li>Parent phone numbers are visible only to the tutor they booked, and to admins.</li>
+            <li>Admin access is granted by setting <code>role: &quot;admin&quot;</code> on a user document in the Firebase console.</li>
+          </ul>
+        </div>
+      )}
+
+      {activeTab === 'tutors' && (
+        <>
+          <div className="admin-controls-card">
+            <div className="admin-search-box">
+              <FaMagnifyingGlass className="admin-search-icon" />
+              <input
+                type="text"
+                placeholder="Search tutor name, subject, or location..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <div className="admin-filter-group">
+              <label style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Verification Filter:</label>
+              <select className="admin-select" value={verificationFilter} onChange={(e) => setVerificationFilter(e.target.value)}>
+                <option value="All">All Tutors ({tutors.length})</option>
+                <option value={VERIFICATION.PENDING}>Pending ({metrics.pendingTutors})</option>
+                <option value={VERIFICATION.VERIFIED}>Verified ({metrics.verifiedTutors})</option>
+                <option value={VERIFICATION.REJECTED}>Rejected</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="admin-table-container">
+            <table className="admin-table bordered-grid-table">
+              <thead>
+                <tr>
+                  <th style={{ width: '60px' }}>SL</th>
+                  <th>Tutor Name & Subject</th>
+                  <th>Location & Mode</th>
+                  <th>Pricing</th>
+                  <th>Connections (2 Free)</th>
+                  <th>Verification</th>
+                  <th style={{ textAlign: 'center' }}>Admin Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTutors.length === 0 && (
+                  <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No tutors found.</td></tr>
+                )}
+                {filteredTutors.map((t, idx) => {
+                  const summary = connectionSummary(bookingsByTutor[t.id]);
+                  return (
+                    <tr key={t.id}>
+                      <td>{idx + 1}</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <Avatar src={t.photo} name={t.name} size={36} />
+                          <div>
+                            <strong style={{ color: '#0F172A' }}>{t.name}</strong>
+                            <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{t.title}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div>{t.location}</div>
+                        <span className="slot-badge">{t.teachingMode}</span>
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>₹{t.hourlyPrice}/hr</div>
+                        <div style={{ fontSize: '0.78rem', color: '#10B981' }}>₹{t.monthlyPrice}/mo</div>
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600 }}>{summary.finalized} Enrolled</div>
+                        <div style={{ fontSize: '0.75rem', color: summary.freeRemaining > 0 ? '#10B981' : '#EF4444' }}>
+                          {summary.freeUsed}/2 free used{summary.paidCount ? ` · ${summary.paidCount} paid` : ''}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={`status-pill ${t.verificationStatus === VERIFICATION.VERIFIED ? 'Confirmed' : 'Pending'}`}>
+                          {t.verificationStatus}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="action-buttons" style={{ justifyContent: 'center' }}>
+                          {t.verificationStatus !== VERIFICATION.VERIFIED ? (
+                            <button onClick={() => handleVerifyTutor(t, VERIFICATION.VERIFIED)} className="table-btn-pill view">
+                              <FaCheck /> Verify
+                            </button>
+                          ) : (
+                            <button onClick={() => handleVerifyTutor(t, VERIFICATION.PENDING)} className="table-btn-pill delete">
+                              Revoke
+                            </button>
+                          )}
+                          {t.verificationStatus === VERIFICATION.PENDING && (
+                            <button onClick={() => handleVerifyTutor(t, VERIFICATION.REJECTED)} className="table-btn-pill delete">
+                              <FaBan /> Reject
+                            </button>
+                          )}
+                          <button onClick={() => setSelectedTutor(t)} className="table-btn-pill view">
+                            <FaEye /> Details
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      {selectedTutor && (
+        <div className="admin-modal-overlay" onClick={() => setSelectedTutor(null)}>
+          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="admin-modal-header">
+              <h2>Tutor Record - {selectedTutor.name}</h2>
+              <button className="admin-modal-close" onClick={() => setSelectedTutor(null)}>
+                <FaXmark />
+              </button>
+            </div>
+            <div className="admin-modal-body">
+              <div className="details-grid">
+                <div className="detail-item"><label>Title</label><p>{selectedTutor.title}</p></div>
+                <div className="detail-item"><label>Location</label><p>{selectedTutor.location}</p></div>
+                <div className="detail-item"><label>Rating</label><p>★ {tutorRating(selectedTutor).label} ({selectedTutor.reviewCount || 0} Reviews)</p></div>
+                <div className="detail-item"><label>Experience</label><p>{selectedTutor.experience || 0} years</p></div>
+                <div className="detail-item"><label>Qualifications</label><p>{(selectedTutor.qualifications || []).join(', ') || '—'}</p></div>
+                <div className="detail-item"><label>Subjects</label><p>{(selectedTutor.subjects || []).join(', ')}</p></div>
+                <div className="detail-item"><label>Classes</label><p>{(selectedTutor.classes || []).join(', ')}</p></div>
+                <div className="detail-item"><label>Registered</label><p>{formatDate(selectedTutor.createdAt) || '—'}</p></div>
+                <div className="detail-item" style={{ gridColumn: '1 / -1' }}><label>Bio</label><p>{selectedTutor.bio}</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </AdminLayout>
+  );
+}
+
+function BookingsTable({ bookings }) {
+  return (
+    <div className="admin-table-container">
+      <table className="admin-table bordered-grid-table">
+        <thead>
+          <tr>
+            <th>Created</th>
+            <th>Tutor</th>
+            <th>Parent / Student</th>
+            <th>Phone</th>
+            <th>Subject & Grade</th>
+            <th>Slot & Mode</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {bookings.length === 0 && (
+            <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No bookings yet.</td></tr>
+          )}
+          {bookings.map((b) => (
+            <tr key={b.id}>
+              <td>{formatDate(b.createdAt, true)}</td>
+              <td><strong>{b.tutorName}</strong></td>
+              <td>
+                <div>{b.parentName || '—'}</div>
+                <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{b.studentName}</div>
+              </td>
+              <td>{b.phone}</td>
+              <td>
+                <div>{b.subject}</div>
+                <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{b.grade}</div>
+              </td>
+              <td>
+                <div>{b.timeSlot}</div>
+                <span className="slot-badge">{b.mode}</span>
+              </td>
+              <td>
+                <span className={`status-pill ${b.status === BOOKING_STATUS.FINALIZED || b.status === BOOKING_STATUS.CONFIRMED ? 'Confirmed' : 'Pending'}`}>
+                  {b.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function RequirementsTable({ requirements }) {
+  const setStatus = async (r, status) => {
+    try {
+      await updateRequirementStatus(r.id, status);
+    } catch (err) {
+      toast.error('Could not update requirement', { description: err.message });
+    }
+  };
+
+  return (
+    <div className="admin-table-container">
+      <table className="admin-table bordered-grid-table">
+        <thead>
+          <tr>
+            <th>Posted</th>
+            <th><FaClipboardList /> Name & Role</th>
+            <th>Level Needed</th>
+            <th>Mode</th>
+            <th>Start</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {requirements.length === 0 && (
+            <tr><td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No tuition requirements yet.</td></tr>
+          )}
+          {requirements.map((r) => (
+            <tr key={r.id}>
+              <td>{formatDate(r.createdAt, true)}</td>
+              <td>
+                <div><strong>{r.parentName || '—'}</strong></div>
+                <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
+                  <span style={{ textTransform: 'capitalize' }}>{r.role}</span>
+                  {r.parentEmail && <> · <a href={`mailto:${r.parentEmail}`}>{r.parentEmail}</a></>}
+                </div>
+              </td>
+              <td>{r.level}</td>
+              <td>{r.learningMode}</td>
+              <td>{r.startDate}</td>
+              <td>
+                <select className="admin-select" value={r.status} onChange={(e) => setStatus(r, e.target.value)}>
+                  <option value="Open">Open</option>
+                  <option value="Matched">Matched</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
