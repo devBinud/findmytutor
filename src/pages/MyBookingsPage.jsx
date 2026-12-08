@@ -135,25 +135,31 @@ function Bookings({ uid, name }) {
               <div className="section-title-icon"><FaClipboardList size={18} /></div>
               <h3>My Tuition Requirements</h3>
             </div>
-            <Link to="/get-started" className="total-badge">+ Post new</Link>
+            <Link to="/post-requirement" className="total-badge">+ Post new</Link>
           </div>
 
           {requirements.length === 0 ? (
             <p style={{ color: '#64748B', padding: '1rem 0' }}>
-              No requirements posted. <Link to="/get-started">Tell us what you need</Link> and our team can help match a tutor.
+              No requirements posted. <Link to="/post-requirement">Tell us what you need</Link> and our team can help match a tutor.
             </p>
           ) : (
             <div className="bookings-table-wrapper">
               <table className="dash-table">
                 <thead>
-                  <tr><th>Posted</th><th>Level</th><th>Mode</th><th>Start</th><th>Status</th><th></th></tr>
+                  <tr><th>Posted</th><th>Need</th><th>Mode & Area</th><th>Start</th><th>Status</th><th></th></tr>
                 </thead>
                 <tbody>
                   {requirements.map((r) => (
                     <tr key={r.id}>
                       <td>{formatDate(r.createdAt) || 'Just now'}</td>
-                      <td>{r.level}</td>
-                      <td>{r.learningMode}</td>
+                      <td>
+                        <div className="user-name-cell">{r.subject || r.level}</div>
+                        {r.subject && <div className="cell-sub">{r.level}</div>}
+                      </td>
+                      <td>
+                        <div>{r.learningMode}</div>
+                        {r.location && <div className="cell-sub">{r.location}</div>}
+                      </td>
                       <td>{r.startDate}</td>
                       <td><span className="status-pill">{r.status}</span></td>
                       <td>

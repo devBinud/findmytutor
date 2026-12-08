@@ -197,6 +197,18 @@ export default function TutorSearchPage() {
             </p>
           </div>
 
+          {!loading && tutors.length > 0 && (
+            <div style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap',
+              background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 12, padding: '0.9rem 1.1rem', marginBottom: '1rem',
+            }}>
+              <span style={{ color: '#065F46', fontWeight: 600 }}>
+                Can&apos;t find the right tutor? Tell us what you need and our team will help match one.
+              </span>
+              <Link to="/post-requirement" className="btn-secondary btn-sm">Post your requirement</Link>
+            </div>
+          )}
+
           {loading ? (
             <LoadingState text="Loading tutors..." />
           ) : tutors.length === 0 ? (
@@ -204,7 +216,7 @@ export default function TutorSearchPage() {
               <FaMagnifyingGlass size={40} color="#94A3B8" />
               <h3>Verified tutors are joining soon</h3>
               <p>We are verifying our first tutors in your area. Tell us what you need and we will help you find one.</p>
-              <Link to="/get-started" className="btn-primary">Post your requirement</Link>
+              <Link to="/post-requirement" className="btn-primary">Post your requirement</Link>
             </div>
           ) : filteredTutors.length === 0 ? (
             <div className="empty-results-box">

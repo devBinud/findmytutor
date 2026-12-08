@@ -92,7 +92,7 @@ export default function HomePage() {
             </p>
 
             <div className="hero-cta-group">
-              <Link to="/get-started" className="btn-tutorful-primary">
+              <Link to="/tutors" className="btn-tutorful-primary">
                 Find a tutor
               </Link>
             </div>
@@ -303,7 +303,7 @@ export default function HomePage() {
                 <li><FaCircleCheck color="#10B981" /> Nominal ₹29 flat fee only after your 2 free connections</li>
               </ul>
               <div className="cta-btn-group">
-                <Link to="/tutor/dashboard" className="btn-primary btn-lg">
+                <Link to="/get-started?as=tutor" className="btn-primary btn-lg">
                   Create Tutor Profile <FaArrowRight />
                 </Link>
               </div>

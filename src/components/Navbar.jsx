@@ -204,7 +204,7 @@ export default function Navbar() {
               </Link>
             )}
 
-            <Link to="/get-started" className="btn-find-tutor-pill">
+            <Link to="/tutors" className="btn-find-tutor-pill">
               <FaMagnifyingGlass className="btn-find-tutor-icon" />
               <span>Find a tutor</span>
             </Link>
@@ -302,7 +302,7 @@ export default function Navbar() {
               Login
             </Link>
           )}
-          <Link to="/get-started" className="btn-hero-primary drawer-cta-btn" onClick={() => setMobileMenuOpen(false)}>
+          <Link to="/tutors" className="btn-hero-primary drawer-cta-btn" onClick={() => setMobileMenuOpen(false)}>
             <FaMagnifyingGlass className="btn-find-tutor-icon" />
             <span>Find a tutor</span>
           </Link>

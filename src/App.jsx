@@ -12,6 +12,7 @@ import ChatPage from './pages/ChatPage'
 import TutorDashboard from './pages/TutorDashboard'
 import PhilosophyPage from './pages/PhilosophyPage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import PostRequirementPage from './pages/PostRequirementPage'
 
 import AdminDashboard from './admin/AdminDashboard'
 import AdminLogin from './admin/AdminLogin'
@@ -84,6 +85,7 @@ function App() {
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/tutor/dashboard" element={<TutorDashboard />} />
           <Route path="/my-bookings" element={<MyBookingsPage />} />
+          <Route path="/post-requirement" element={<PostRequirementPage />} />
           <Route path="/faqs" element={<PhilosophyPage />} />
         </Routes>
       </main>

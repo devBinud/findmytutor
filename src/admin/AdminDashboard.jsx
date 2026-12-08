@@ -107,8 +107,8 @@ function AdminPanel() {
         bookings.map((b) => [b.id, formatDate(b.createdAt, true), b.tutorName, b.parentName, b.studentName, b.phone, b.subject, b.grade, b.mode, b.timeSlot, b.status]));
     } else if (activeTab === 'requirements') {
       downloadCsv(`FindMyTutor_Requirements_${date}.csv`,
-        ['ID', 'Posted', 'Name', 'Email', 'Role', 'Level', 'Mode', 'Start', 'Status'],
-        requirements.map((r) => [r.id, formatDate(r.createdAt, true), r.parentName, r.parentEmail, r.role, r.level, r.learningMode, r.startDate, r.status]));
+        ['ID', 'Posted', 'Name', 'Email', 'Phone', 'Role', 'Level', 'Subject', 'Mode', 'Area', 'Start', 'Budget', 'Notes', 'Status'],
+        requirements.map((r) => [r.id, formatDate(r.createdAt, true), r.parentName, r.parentEmail, r.parentPhone, r.role, r.level, r.subject, r.learningMode, r.location, r.startDate, r.budget, r.notes, r.status]));
     } else {
       downloadCsv(`FindMyTutor_Tutors_${date}.csv`,
         ['Tutor ID', 'Name', 'Title', 'Location', 'Rating', 'Reviews', 'Hourly Price', 'Verification', 'Finalized Connections'],
@@ -373,8 +373,8 @@ function RequirementsTable({ requirements }) {
           <tr>
             <th>Posted</th>
             <th><FaClipboardList /> Name & Role</th>
-            <th>Level Needed</th>
-            <th>Mode</th>
+            <th>Need</th>
+            <th>Mode & Area</th>
             <th>Start</th>
             <th>Status</th>
           </tr>
@@ -391,10 +391,19 @@ function RequirementsTable({ requirements }) {
                 <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
                   <span style={{ textTransform: 'capitalize' }}>{r.role}</span>
                   {r.parentEmail && <> · <a href={`mailto:${r.parentEmail}`}>{r.parentEmail}</a></>}
+                  {r.parentPhone && <> · <a href={`tel:${r.parentPhone}`}>{r.parentPhone}</a></>}
                 </div>
               </td>
-              <td>{r.level}</td>
-              <td>{r.learningMode}</td>
+              <td>
+                <div><strong>{r.subject || r.level}</strong></div>
+                {r.subject && <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{r.level}</div>}
+                {r.budget && <div style={{ fontSize: '0.78rem', color: '#10B981' }}>Budget: {r.budget}</div>}
+                {r.notes && <div style={{ fontSize: '0.78rem', color: '#64748B', maxWidth: 260 }} title={r.notes}>“{r.notes.length > 80 ? `${r.notes.slice(0, 80)}…` : r.notes}”</div>}
+              </td>
+              <td>
+                <div>{r.learningMode}</div>
+                {r.location && <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{r.location}</div>}
+              </td>
               <td>{r.startDate}</td>
               <td>
                 <select className="admin-select" value={r.status} onChange={(e) => setStatus(r, e.target.value)}>

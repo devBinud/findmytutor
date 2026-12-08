@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { FaArrowLeft, FaStar } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth, homeForRole } from '../context/AuthContext'
-import { registerTutor, saveUserProfile, createRequirement, LEARNER_ROLES, ROLES } from '../lib/db'
+import { registerTutor, saveUserProfile, LEARNER_ROLES, ROLES } from '../lib/db'
 import './GetStartedOnboarding.css'
 
 const EXPERIENCE_YEARS = {
@@ -21,41 +21,38 @@ export default function GetStartedOnboarding() {
   const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
   const { user, profile, loading } = useAuth();
 
-  // An account is needed so the answers can be saved to it.
+  // Only people without a profile belong here. Everyone else already told us who they are.
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      const back = `/get-started${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+      const qs = searchParams.toString();
+      const back = `/get-started${qs ? `?${qs}` : ''}`;
       navigate(`/login?mode=signup&next=${encodeURIComponent(back)}`, { replace: true });
-    } else if (profile && !LEARNER_ROLES.includes(profile.role)) {
-      // Tutors and admins are already set up; their home is elsewhere.
-      navigate(homeForRole(profile.role), { replace: true });
+    } else if (profile) {
+      const dest = LEARNER_ROLES.includes(profile.role) ? (next || '/tutors') : homeForRole(profile.role);
+      navigate(dest, { replace: true });
     }
-  }, [loading, user, profile, next, navigate]);
+  }, [loading, user, profile, next, navigate, searchParams]);
 
-  if (loading || !user || (profile && !LEARNER_ROLES.includes(profile.role))) return null;
-  return <OnboardingFlow user={user} profile={profile} next={next} />;
+  if (loading || !user || profile) return null;
+  const startAsTutor = searchParams.get('as') === 'tutor';
+  return <OnboardingFlow user={user} next={next} startAsTutor={startAsTutor} />;
 }
 
-function OnboardingFlow({ user, profile, next }) {
+// Step 1: "Who are you?" (parents/students are done after this).
+// Steps 2-5: tutor registration, which builds the public tutor profile.
+function OnboardingFlow({ user, next, startAsTutor }) {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
 
-  // Returning parents/students keep their role and go straight to their needs.
-  const knownRole = profile && LEARNER_ROLES.includes(profile.role) ? profile.role : '';
-  const [step, setStep] = useState(knownRole ? 2 : 1);
+  // "Create Tutor Profile" links arrive with ?as=tutor and skip the role question.
+  const [step, setStep] = useState(startAsTutor ? 2 : 1);
   const [direction, setDirection] = useState(1); // 1 = forward, -1 = backward
 
-  // Collected onboarding data
   const [formData, setFormData] = useState({
-    userType: knownRole, // 'parent' | 'student' | 'tutor' | 'org'
-    // Student / Parent fields
-    subjectHelp: '',
-    learningMode: '',
-    startDate: '',
-    // Detailed Tutor Registration fields
+    userType: startAsTutor ? ROLES.TUTOR : '',
     tutorName: user.displayName || '',
-    tutorPhone: profile?.phone || '',
+    tutorPhone: '',
     tutorEmail: user.email || '',
     tutorSubject: '',
     tutorClasses: 'Class 9 - 12 (Board Prep)',
@@ -67,18 +64,39 @@ function OnboardingFlow({ user, profile, next }) {
     tutorBio: ''
   });
 
-  const isTutor = formData.userType === 'tutor';
-  const totalSteps = isTutor ? 5 : 4;
-  const firstStep = knownRole ? 2 : 1;
+  const isTutor = formData.userType === ROLES.TUTOR;
+  const totalSteps = 5;
+  const firstStep = startAsTutor ? 2 : 1;
+
+  // Parents, students and schools: save the role and carry on to where they were going.
+  const saveLearner = async (role) => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      await saveUserProfile(user, { role, name: user.displayName || '' });
+      toast.success(`Welcome${user.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`, {
+        description: 'Your account is ready.'
+      });
+      navigate(next || '/tutors', { replace: true });
+    } catch (err) {
+      console.error('Saving account failed:', err);
+      toast.error('Could not save your details', { description: err.message });
+      setSaving(false);
+    }
+  };
 
   const nextStep = (key, value) => {
+    if (key === 'userType' && LEARNER_ROLES.includes(value)) {
+      saveLearner(value);
+      return;
+    }
     setFormData(prev => ({ ...prev, [key]: value }));
     setDirection(1);
 
     if (step < totalSteps) {
       setStep(prev => prev + 1);
     } else {
-      finishOnboarding({ ...formData, [key]: value });
+      registerAsTutor({ ...formData, [key]: value });
     }
   };
 
@@ -88,7 +106,7 @@ function OnboardingFlow({ user, profile, next }) {
     if (step < totalSteps) {
       setStep(prev => prev + 1);
     } else {
-      finishOnboarding(formData);
+      registerAsTutor(formData);
     }
   };
 
@@ -99,59 +117,40 @@ function OnboardingFlow({ user, profile, next }) {
     }
   };
 
-  const finishOnboarding = async (finalData) => {
-    if (!user || saving) return;
+  const registerAsTutor = async (finalData) => {
+    if (saving) return;
     setSaving(true);
     try {
-      if (finalData.userType === ROLES.TUTOR) {
-        const name = (finalData.tutorName || user.displayName || '').trim();
-        const subject = finalData.tutorSubject || 'Mathematics';
-        const hourly = Number(finalData.tutorHourlyPrice) || 500;
-        await registerTutor(user, {
-          phone: finalData.tutorPhone,
-          name,
-          title: `${subject} Tutor`,
-          photo: user.photoURL || '',
-          location: finalData.tutorLocation || 'Guwahati, Assam',
-          experience: EXPERIENCE_YEARS[finalData.tutorExperience] ?? 1,
-          classes: [finalData.tutorClasses || 'Class 9 - 12 (Board Prep)'],
-          subjects: [subject],
-          qualifications: finalData.tutorQualification ? [finalData.tutorQualification] : [],
-          achievements: [],
-          bio: finalData.tutorBio || `Tutor based in ${finalData.tutorLocation || 'Assam'} teaching ${subject}.`,
-          teachingMode: finalData.tutorMode || 'Both',
-          hourlyPrice: hourly,
-          monthlyPrice: hourly * 7,
-          freeDemo: true,
-          demoDuration: '45 mins',
-          availableSlots: ['Mon 4:00 PM', 'Wed 5:00 PM', 'Sat 10:00 AM'],
-          languages: ['English', 'Assamese', 'Hindi'],
-        });
-        toast.success('Tutor profile submitted', {
-          description: 'Our team will verify your details. Your profile appears in search once verified.'
-        });
-        navigate('/tutor/dashboard');
-      } else {
-        const role = LEARNER_ROLES.includes(finalData.userType) ? finalData.userType : ROLES.PARENT;
-        await saveUserProfile(user, { role, name: user.displayName || '' });
-        await createRequirement({
-          parentUid: user.uid,
-          parentName: user.displayName || profile?.name || '',
-          parentEmail: user.email || '',
-          role,
-          level: finalData.subjectHelp,
-          learningMode: finalData.learningMode,
-          startDate: finalData.startDate,
-        });
-        toast.success('Your tuition requirement is saved', {
-          description: 'Browse tutors now; our team can also help match you.'
-        });
-        navigate(next || '/tutors');
-      }
+      const name = (finalData.tutorName || user.displayName || '').trim();
+      const subject = finalData.tutorSubject || 'Mathematics';
+      const hourly = Number(finalData.tutorHourlyPrice) || 500;
+      await registerTutor(user, {
+        phone: finalData.tutorPhone,
+        name,
+        title: `${subject} Tutor`,
+        photo: user.photoURL || '',
+        location: finalData.tutorLocation || 'Guwahati, Assam',
+        experience: EXPERIENCE_YEARS[finalData.tutorExperience] ?? 1,
+        classes: [finalData.tutorClasses || 'Class 9 - 12 (Board Prep)'],
+        subjects: [subject],
+        qualifications: finalData.tutorQualification ? [finalData.tutorQualification] : [],
+        achievements: [],
+        bio: finalData.tutorBio || `Tutor based in ${finalData.tutorLocation || 'Assam'} teaching ${subject}.`,
+        teachingMode: finalData.tutorMode || 'Both',
+        hourlyPrice: hourly,
+        monthlyPrice: hourly * 7,
+        freeDemo: true,
+        demoDuration: '45 mins',
+        availableSlots: ['Mon 4:00 PM', 'Wed 5:00 PM', 'Sat 10:00 AM'],
+        languages: ['English', 'Assamese', 'Hindi'],
+      });
+      toast.success('Tutor profile submitted', {
+        description: 'Our team will verify your details. Your profile appears in search once verified.'
+      });
+      navigate('/tutor/dashboard', { replace: true });
     } catch (err) {
-      console.error('Onboarding save failed:', err);
+      console.error('Tutor registration failed:', err);
       toast.error('Could not save your details', { description: err.message });
-    } finally {
       setSaving(false);
     }
   };
@@ -205,8 +204,8 @@ function OnboardingFlow({ user, profile, next }) {
 
         {/* Dynamic Progress Bar */}
         <div className="onboarding-progress-track">
-          <div 
-            className="onboarding-progress-fill" 
+          <div
+            className="onboarding-progress-fill"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -219,18 +218,20 @@ function OnboardingFlow({ user, profile, next }) {
           {/* Header Title Section */}
           <div className="onboarding-title-area">
             <h1 className="onboarding-main-title">
-              {isTutor ? 'Register as a Verified Teacher' : 'Find your ideal tutor in minutes'}
+              {isTutor ? 'Register as a Verified Teacher' : 'Welcome to FindMyTutor'}
             </h1>
             <p className="onboarding-sub-title">
               {isTutor 
                 ? 'Join Assam’s premier tutoring network. Your first 2 student connections are free.'
-                : 'Answer a few quick questions to personalize your matches with top verified teachers.'}
+                : 'One quick question so we can set up the right account for you.'}
             </p>
           </div>
 
-          <div className="onboarding-step-indicator">
-            Step {step} of {totalSteps}
-          </div>
+          {isTutor && (
+            <div className="onboarding-step-indicator">
+              Step {step - 1} of {totalSteps - 1}
+            </div>
+          )}
 
           {/* Animated Question Card Container */}
           <div className="onboarding-card-frame">
@@ -284,7 +285,7 @@ function OnboardingFlow({ user, profile, next }) {
                 </motion.div>
               )}
 
-              {/* STEP 2: PARENT/STUDENT NEEDS vs. TUTOR CONTACT INFO */}
+              {/* STEP 2: TUTOR CONTACT INFO */}
               {step === 2 && (
                 <motion.div
                   key="step2"
@@ -295,53 +296,7 @@ function OnboardingFlow({ user, profile, next }) {
                   exit="exit"
                   className="onboarding-step-card"
                 >
-                  {!isTutor ? (
-                    <>
-                      <h2 className="onboarding-question">What do you need help with?</h2>
-                      <div className="onboarding-options-list">
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('subjectHelp', 'Secondary (Class 9 - 12 / CBSE / State Board)')}
-                        >
-                          <span>Secondary & Higher Secondary (Class 9 - 12)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('subjectHelp', 'Primary & Middle School (Class 1 - 8)')}
-                        >
-                          <span>Primary & Middle School (Class 1 - 8)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('subjectHelp', 'Competitive Exams (NEET / JEE / Olympiads)')}
-                        >
-                          <span>Competitive Exams (NEET / JEE / Olympiads)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('subjectHelp', 'Language Tuition (English, Assamese, French, Hindi)')}
-                        >
-                          <span>Language & Communication Skills</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('subjectHelp', 'Extra Curricular (Coding, Vedic Math, Music, Arts)')}
-                        >
-                          <span>Extra Curricular (Coding, Vedic Math, Music)</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    /* TUTOR STEP 2: PERSONAL IDENTITY & CONTACT */
+                  {/* TUTOR STEP 2: PERSONAL IDENTITY & CONTACT */}
                     <div className="tutor-custom-form-block">
                       <h2 className="onboarding-question">Tell us about yourself</h2>
                       <form onSubmit={handleCustomNext} className="onboarding-input-grid">
@@ -384,11 +339,10 @@ function OnboardingFlow({ user, profile, next }) {
                         </button>
                       </form>
                     </div>
-                  )}
                 </motion.div>
               )}
 
-              {/* STEP 3: MODE PREFERENCE (STUDENT) vs. TUTOR SUBJECTS & CLASSES */}
+              {/* STEP 3: TUTOR SUBJECTS */}
               {step === 3 && (
                 <motion.div
                   key="step3"
@@ -399,37 +353,7 @@ function OnboardingFlow({ user, profile, next }) {
                   exit="exit"
                   className="onboarding-step-card"
                 >
-                  {!isTutor ? (
-                    <>
-                      <h2 className="onboarding-question">What mode of learning do you prefer?</h2>
-                      <div className="onboarding-options-list">
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('learningMode', 'Online 1-on-1')}
-                        >
-                          <span>Online 1-on-1 Tuition (Live Interactive)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('learningMode', 'Offline / Home Tutor')}
-                        >
-                          <span>In-Person / Home Tutor (Teacher visits)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('learningMode', 'Both / Flexible')}
-                        >
-                          <span>Flexible / Open to Both Options</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    /* TUTOR STEP 3: SUBJECTS & QUALIFICATIONS */
+                  {/* TUTOR STEP 3: SUBJECTS & QUALIFICATIONS */}
                     <div className="tutor-custom-form-block">
                       <h2 className="onboarding-question">What subjects do you specialize in?</h2>
                       <div className="onboarding-options-list">
@@ -474,11 +398,10 @@ function OnboardingFlow({ user, profile, next }) {
                         </button>
                       </div>
                     </div>
-                  )}
                 </motion.div>
               )}
 
-              {/* STEP 4: TIMELINE (STUDENT) vs. TUTOR EXPERIENCE & QUALIFICATIONS */}
+              {/* STEP 4: TUTOR EXPERIENCE */}
               {step === 4 && (
                 <motion.div
                   key="step4"
@@ -489,45 +412,7 @@ function OnboardingFlow({ user, profile, next }) {
                   exit="exit"
                   className="onboarding-step-card"
                 >
-                  {!isTutor ? (
-                    <>
-                      <h2 className="onboarding-question">When are you looking to start?</h2>
-                      <div className="onboarding-options-list">
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('startDate', 'Immediately / This Week')}
-                        >
-                          <span>Immediately (This Week)</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('startDate', 'In the next 2 weeks')}
-                        >
-                          <span>In the next 2 weeks</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('startDate', 'Next Month')}
-                        >
-                          <span>Next Month</span>
-                        </button>
-
-                        <button 
-                          type="button" 
-                          className="onboarding-choice-btn"
-                          onClick={() => nextStep('startDate', 'Just exploring / comparing')}
-                        >
-                          <span>Just exploring / Comparing rates</span>
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    /* TUTOR STEP 4: EXPERIENCE & DEGREE */
+                  {/* TUTOR STEP 4: EXPERIENCE & DEGREE */}
                     <div className="tutor-custom-form-block">
                       <h2 className="onboarding-question">Teaching Experience & Background</h2>
                       <div className="onboarding-options-list">
@@ -564,12 +449,11 @@ function OnboardingFlow({ user, profile, next }) {
                         </button>
                       </div>
                     </div>
-                  )}
                 </motion.div>
               )}
 
               {/* TUTOR STEP 5: LOCATION, PRICING & BIO */}
-              {step === 5 && isTutor && (
+              {step === 5 && (
                 <motion.div
                   key="step5"
                   custom={direction}
@@ -639,12 +523,7 @@ function OnboardingFlow({ user, profile, next }) {
               <div />
             )}
 
-            <div className="onboarding-footer-login">
-              Already have an account?{' '}
-              <Link to="/login" className="onboarding-login-link">
-                Login
-              </Link>
-            </div>
+            <div />
           </div>
         </div>
       </main>
