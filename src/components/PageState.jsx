@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 // Shared loading / empty / "please sign in" panels so every page handles them the same way.
 export function LoadingState({ text = 'Loading...' }) {
   return (
-    <div style={{ textAlign: 'center', padding: '4rem 1rem', color: '#64748B', fontWeight: 600 }}>
-      {text}
+    <div className="fmt-loader" role="status" aria-live="polite">
+      <span className="fmt-loader-ring" aria-hidden="true" />
+      <span>{text}</span>
     </div>
   );
 }

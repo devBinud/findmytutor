@@ -13,6 +13,7 @@ import {
   BOOKING_STATUS, VERIFICATION, CONNECTION_FEE,
 } from '../lib/db';
 import Avatar from '../components/Avatar';
+import AdminSkeleton from './AdminSkeleton';
 import './admin.css';
 
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -37,9 +38,7 @@ export default function AdminDashboard() {
     if (!loading && role !== 'admin') navigate('/admin/login', { replace: true });
   }, [loading, role, navigate]);
 
-  if (loading || role !== 'admin') {
-    return <div style={{ padding: '4rem', textAlign: 'center', color: '#64748B' }}>Checking admin access...</div>;
-  }
+  if (loading || role !== 'admin') return <AdminSkeleton />;
   return <AdminPanel />;
 }
 
@@ -54,14 +53,27 @@ function AdminPanel() {
   const [verificationFilter, setVerificationFilter] = useState('All');
   const [selectedTutor, setSelectedTutor] = useState(null);
 
-  const onErr = (what) => (err) => {
-    console.warn(`${what} failed to load:`, err);
-    toast.error(`Could not load ${what}`, { description: err.message });
-  };
-  useEffect(() => subscribeAllUsers(setUsers, onErr('users')), []);
-  useEffect(() => subscribeAllTutors(setTutors, onErr('tutors')), []);
-  useEffect(() => subscribeAllBookings(setBookings, onErr('bookings')), []);
-  useEffect(() => subscribeAllRequirements(setRequirements, onErr('requirements')), []);
+  // Keep the skeleton up until every list has answered once (with data or an error).
+  const [loaded, setLoaded] = useState({});
+  const ready = ['users', 'tutors', 'bookings', 'requirements'].every((k) => loaded[k]);
+
+  useEffect(() => {
+    const track = (what, setter) => [
+      (data) => { setter(data); setLoaded((l) => (l[what] ? l : { ...l, [what]: true })); },
+      (err) => {
+        console.warn(`${what} failed to load:`, err);
+        toast.error(`Could not load ${what}`, { description: err.message });
+        setLoaded((l) => ({ ...l, [what]: true }));
+      },
+    ];
+    const unsubs = [
+      subscribeAllUsers(...track('users', setUsers)),
+      subscribeAllTutors(...track('tutors', setTutors)),
+      subscribeAllBookings(...track('bookings', setBookings)),
+      subscribeAllRequirements(...track('requirements', setRequirements)),
+    ];
+    return () => unsubs.forEach((u) => u());
+  }, []);
 
   const bookingsByTutor = useMemo(() => {
     const map = {};
@@ -121,6 +133,8 @@ function AdminPanel() {
         tutors.map((t) => [t.id, t.name, t.title, t.location, tutorRating(t).label, t.reviewCount || 0, t.hourlyPrice, t.verificationStatus, connectionSummary(bookingsByTutor[t.id]).finalized]));
     }
   };
+
+  if (!ready) return <AdminSkeleton />;
 
   return (
     <AdminLayout activeTab={activeTab} onTabChange={setActiveTab}>

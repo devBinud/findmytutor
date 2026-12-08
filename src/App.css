@@ -3200,3 +3200,63 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-auth-skeleton-avatar, .nav-auth-skeleton-text { animation: none; }
 }
+
+/* ------------------------------------------------------------------ loaders
+   Shared shimmer + spinner used while data or the login is loading. */
+.skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #EEF2F6 0%, #F8FAFC 50%, #EEF2F6 100%);
+  background-size: 200% 100%;
+  animation: nav-skeleton-shimmer 1.3s ease-in-out infinite;
+}
+.skeleton.circle { border-radius: 50%; }
+
+.fmt-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 5rem 1rem;
+  color: #64748B;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.fmt-loader-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #D1FAE5;
+  border-top-color: #047857;
+  animation: fmt-spin 0.8s linear infinite;
+}
+@keyframes fmt-spin { to { transform: rotate(360deg); } }
+
+/* Admin page skeleton: mirrors the real layout so nothing jumps when data arrives. */
+.admin-skel { display: flex; min-height: 100vh; background: #F8FAFC; }
+.admin-skel-sidebar {
+  width: 240px; flex-shrink: 0; background: #fff; border-right: 1px solid #E2E8F0;
+  padding: 1.1rem 1rem; display: flex; flex-direction: column; gap: 0.9rem;
+}
+.admin-skel-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-skel-topbar {
+  height: 56px; background: #fff; border-bottom: 1px solid #E2E8F0;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem;
+}
+.admin-skel-body { padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.admin-skel-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.admin-skel-card {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 1.2rem;
+  display: flex; align-items: center; gap: 0.9rem;
+}
+.admin-skel-table { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; }
+.admin-skel-row { display: flex; align-items: center; gap: 1rem; padding: 0.95rem 1.2rem; border-bottom: 1px solid #F1F5F9; }
+.admin-skel-row:last-child { border-bottom: 0; }
+@media (max-width: 1024px) {
+  .admin-skel-sidebar { display: none; }
+  .admin-skel-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .fmt-loader-ring { animation: none; }
+}
