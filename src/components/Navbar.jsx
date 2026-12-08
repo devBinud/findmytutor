@@ -11,7 +11,9 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const { user: currentUser, profile, role } = useAuth();
+  // authLoading stays true until both the login and the profile are known, so the
+  // header renders once with the right state instead of flickering through guesses.
+  const { user: currentUser, profile, role, loading: authLoading } = useAuth();
   const isAdmin = role === 'admin';
   const isTutor = role === 'tutor';
   const dropdownRef = useRef(null);
@@ -155,7 +157,12 @@ export default function Navbar() {
           </ul>
 
           <div className="header-action desktop-action">
-            {isLoggedIn ? (
+            {authLoading ? (
+              <div className="nav-auth-skeleton" aria-hidden="true">
+                <span className="nav-auth-skeleton-avatar" />
+                <span className="nav-auth-skeleton-text" />
+              </div>
+            ) : isLoggedIn ? (
               <div className="user-profile-menu-container" ref={dropdownRef}>
                 <button
                   type="button"
@@ -243,7 +250,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Logged-in User Card */}
-        {isLoggedIn && (
+        {!authLoading && isLoggedIn && (
           <div className="drawer-user-info-card">
             {userPhoto ? (
               <img src={userPhoto} alt={firstName} className="drawer-user-avatar" />
@@ -292,7 +299,7 @@ export default function Navbar() {
         </div>
 
         <div className="drawer-footer">
-          {isLoggedIn ? (
+          {authLoading ? null : isLoggedIn ? (
             <button type="button" className="drawer-logout-btn" onClick={handleLogout}>
               <FaArrowRightFromBracket size={15} />
               <span>Sign out</span>
