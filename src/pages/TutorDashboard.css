@@ -726,3 +726,220 @@
     font-size: 1.5rem;
   }
 }
+
+/* ==========================================
+   PROFILE CARD (cover band, photo on top)
+   ========================================== */
+.dash-profile-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.dash-profile-cover {
+  height: 92px;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(167, 243, 208, 0.35) 0, transparent 45%),
+    linear-gradient(135deg, #044E3B 0%, #047857 100%);
+}
+
+.dash-profile-body {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "avatar actions"
+    "info   info";
+  column-gap: 1rem;
+  padding: 0 1.5rem 1.5rem;
+}
+
+.dash-profile-avatar {
+  grid-area: avatar;
+  margin-top: -46px;
+}
+
+.dash-profile-card .dash-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 6px 16px rgba(4, 78, 59, 0.18);
+  font-size: 1.9rem !important;
+}
+
+.dash-profile-actions {
+  grid-area: actions;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding-top: 0.85rem;
+}
+
+.dash-profile-info {
+  grid-area: info;
+  margin-top: 0.85rem;
+}
+
+.dash-welcome {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #059669;
+  margin-bottom: 0.2rem;
+}
+
+.dash-profile-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.2;
+  margin: 0 0 0.3rem;
+}
+
+.dash-profile-card .dash-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.85rem;
+}
+
+.dash-dot {
+  color: #CBD5E1;
+  margin: 0 0.2rem;
+}
+
+.btn-edit-profile-action {
+  text-decoration: none;
+  justify-content: center;
+}
+
+.btn-edit-profile-action.primary {
+  background: #047857;
+  border-color: #047857;
+  color: #FFFFFF;
+}
+
+.btn-edit-profile-action.primary:hover {
+  background: #065F46;
+  border-color: #065F46;
+  color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+  .dash-profile-body {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "avatar"
+      "info"
+      "actions";
+    justify-items: center;
+    text-align: center;
+    padding: 0 1.25rem 1.35rem;
+  }
+
+  .dash-profile-card .dash-sub,
+  .dash-profile-card .dash-badges-row {
+    justify-content: center;
+  }
+
+  .dash-profile-name {
+    font-size: 1.35rem;
+  }
+
+  .dash-profile-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 1.25rem;
+  }
+
+  .dash-profile-actions .btn-edit-profile-action {
+    padding: 0.7rem 0.5rem;
+  }
+}
+
+/* ==========================================
+   EDIT PROFILE PAGE
+   ========================================== */
+.edit-profile-page {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.edit-profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #475569;
+  text-decoration: none;
+  margin-bottom: 1.25rem;
+}
+
+.edit-profile-back:hover {
+  color: #047857;
+}
+
+.edit-profile-head {
+  margin-bottom: 1.25rem;
+}
+
+.edit-profile-head h1 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #044E3B;
+  margin: 0 0 0.3rem;
+}
+
+.edit-profile-head p {
+  color: #64748B;
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+.edit-profile-page .edit-profile-box {
+  padding: 1.75rem;
+  animation: none;
+}
+
+.edit-profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #E2E8F0;
+}
+
+.edit-profile-actions .btn-save-profile {
+  padding: 0.7rem 1.6rem;
+}
+
+.btn-save-profile:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .edit-profile-head h1 {
+    font-size: 1.35rem;
+  }
+
+  .edit-profile-page .edit-profile-box {
+    padding: 1.25rem;
+  }
+
+  .edit-profile-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

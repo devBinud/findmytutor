@@ -7,6 +7,7 @@ import FloatingWidgets from './components/FloatingWidgets'
 import HomePage from './pages/HomePage'
 import TutorSearchPage from './pages/TutorSearchPage'
 import TutorProfilePage from './pages/TutorProfilePage'
+import TutorEditProfilePage from './pages/TutorEditProfilePage'
 import DemoBookingPage from './pages/DemoBookingPage'
 import ChatPage from './pages/ChatPage'
 import TutorDashboard from './pages/TutorDashboard'
@@ -85,6 +86,7 @@ function App() {
           <Route path="/book-demo/:tutorId" element={<DemoBookingPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/tutor/dashboard" element={<TutorDashboard />} />
+          <Route path="/tutor/edit-profile" element={<TutorEditProfilePage />} />
           <Route path="/my-bookings" element={<MyBookingsPage />} />
           <Route path="/post-requirement" element={<PostRequirementPage />} />
           <Route path="/faqs" element={<PhilosophyPage />} />

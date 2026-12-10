@@ -22,15 +22,13 @@ import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 import { useTutor } from '../lib/hooks'
 import {
-  subscribeTutorBookings, updateBookingStatus, updateTutorProfile, connectionSummary, tutorRating,
+  subscribeTutorBookings, updateBookingStatus, connectionSummary, tutorRating,
   formatDate, BOOKING_STATUS, VERIFICATION, FREE_CONNECTIONS,
 } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import './TutorDashboard.css'
 import { useSeo } from '../lib/seo'
-
-const splitList = (text) => text.split(',').map((s) => s.trim()).filter(Boolean);
 
 const SUPPORT_WHATSAPP = '919706393924';
 
@@ -105,10 +103,6 @@ function Dashboard({ uid, phone }) {
   const [bookings, setBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
 
-  const [isEditing, setIsEditing] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState(null);
-
   useEffect(() => subscribeTutorBookings(
     uid,
     (list) => { setBookings(list); setBookingsLoading(false); },
@@ -124,49 +118,6 @@ function Dashboard({ uid, phone }) {
   const rating = tutorRating(tutor);
   const isVerified = tutor.verificationStatus === VERIFICATION.VERIFIED;
   if (!isVerified) return <VerificationStatus tutor={tutor} />;
-
-  const startEditing = () => {
-    setForm({
-      title: tutor.title || '',
-      location: tutor.location || '',
-      hourlyPrice: tutor.hourlyPrice || 0,
-      monthlyPrice: tutor.monthlyPrice || 0,
-      teachingMode: tutor.teachingMode || 'Both',
-      bio: tutor.bio || '',
-      subjects: (tutor.subjects || []).join(', '),
-      classes: (tutor.classes || []).join(', '),
-      qualifications: (tutor.qualifications || []).join(', '),
-      availableSlots: (tutor.availableSlots || []).join(', '),
-    });
-    setIsEditing(true);
-  };
-
-  const setField = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  const handleSaveProfile = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    try {
-      await updateTutorProfile(uid, {
-        title: form.title.trim(),
-        location: form.location.trim(),
-        hourlyPrice: Number(form.hourlyPrice),
-        monthlyPrice: Number(form.monthlyPrice),
-        teachingMode: form.teachingMode,
-        bio: form.bio.trim(),
-        subjects: splitList(form.subjects),
-        classes: splitList(form.classes),
-        qualifications: splitList(form.qualifications),
-        availableSlots: splitList(form.availableSlots),
-      });
-      setIsEditing(false);
-      toast.success('Profile updated', { description: 'Your changes are live for parents and students.' });
-    } catch (err) {
-      toast.error('Could not save profile', { description: err.message });
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleUpdateStatus = async (booking, newStatus) => {
     try {
@@ -189,16 +140,20 @@ function Dashboard({ uid, phone }) {
   return (
     <div className="fmt-dashboard-page">
       <div className="fmt-container-inner">
-        {/* DASHBOARD HEADER HERO CARD */}
-        <div className="dashboard-header-card">
-          <div className="dash-user-info">
-            <div className="dash-avatar-wrapper">
+        {/* PROFILE CARD: cover band, photo on top, details, actions */}
+        <div className="dash-profile-card">
+          <div className="dash-profile-cover" />
+          <div className="dash-profile-body">
+            <div className="dash-profile-avatar">
               <Avatar src={tutor.photo} name={tutor.name} className="dash-avatar" />
             </div>
-            <div className="dash-title-block">
-              <h2>Welcome back, {tutor.name}!</h2>
+
+            <div className="dash-profile-info">
+              <span className="dash-welcome">Welcome back</span>
+              <h2 className="dash-profile-name">{tutor.name}</h2>
               <p className="dash-sub">
-                {tutor.title} • <FaLocationDot size={12} style={{ margin: '0 2px' }} /> {tutor.location}
+                {tutor.title}
+                {tutor.location && <><span className="dash-dot">•</span><FaLocationDot size={12} /> {tutor.location}</>}
               </p>
               <div className="dash-badges-row">
                 <span className="dash-badge verified">
@@ -211,16 +166,16 @@ function Dashboard({ uid, phone }) {
                 {phone && <span className="dash-badge mode"><FaPhone size={10} /> {phone}</span>}
               </div>
             </div>
-          </div>
 
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <Link to={`/tutor/${uid}`} className="btn-edit-profile-action">
-              <span>View Public Profile</span>
-            </Link>
-            <button onClick={() => (isEditing ? setIsEditing(false) : startEditing())} className="btn-edit-profile-action">
-              <FaPen />
-              <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
-            </button>
+            <div className="dash-profile-actions">
+              <Link to={`/tutor/${uid}`} className="btn-edit-profile-action">
+                <span>View Public Profile</span>
+              </Link>
+              <Link to="/tutor/edit-profile" className="btn-edit-profile-action primary">
+                <FaPen />
+                <span>Edit Profile</span>
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -262,64 +217,6 @@ function Dashboard({ uid, phone }) {
             </div>
           </div>
         </div>
-
-        {/* EDIT PROFILE FORM */}
-        {isEditing && form && (
-          <div className="edit-profile-box">
-            <h3>Edit Teaching Profile</h3>
-            <form onSubmit={handleSaveProfile} className="edit-form-grid">
-              <div className="form-group">
-                <label>Professional Title</label>
-                <input type="text" value={form.title} onChange={setField('title')} required maxLength={120} />
-              </div>
-              <div className="form-group">
-                <label>City / Area</label>
-                <input type="text" value={form.location} onChange={setField('location')} required maxLength={120} />
-              </div>
-              <div className="form-group">
-                <label>Hourly Rate (₹)</label>
-                <input type="number" min="0" value={form.hourlyPrice} onChange={setField('hourlyPrice')} required />
-              </div>
-              <div className="form-group">
-                <label>Monthly Package (₹)</label>
-                <input type="number" min="0" value={form.monthlyPrice} onChange={setField('monthlyPrice')} required />
-              </div>
-              <div className="form-group">
-                <label>Teaching Mode</label>
-                <select value={form.teachingMode} onChange={setField('teachingMode')}>
-                  <option value="Online">Online</option>
-                  <option value="Offline">Offline</option>
-                  <option value="Both">Both (Online + Offline)</option>
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Subjects (comma separated)</label>
-                <input type="text" value={form.subjects} onChange={setField('subjects')} required />
-              </div>
-              <div className="form-group">
-                <label>Classes / Levels (comma separated)</label>
-                <input type="text" value={form.classes} onChange={setField('classes')} />
-              </div>
-              <div className="form-group">
-                <label>Qualifications (comma separated)</label>
-                <input type="text" value={form.qualifications} onChange={setField('qualifications')} placeholder="e.g. B.Sc Mathematics, B.Ed" />
-              </div>
-              <div className="form-group full-width">
-                <label>Demo Slots (comma separated)</label>
-                <input type="text" value={form.availableSlots} onChange={setField('availableSlots')} placeholder="e.g. Mon 5:00 PM, Wed 6:00 PM, Sat 10:00 AM" />
-              </div>
-              <div className="form-group full-width">
-                <label>Bio & Teaching Philosophy</label>
-                <textarea rows="3" value={form.bio} onChange={setField('bio')} required maxLength={1500} />
-              </div>
-              <div className="form-group full-width" style={{ marginTop: '0.5rem' }}>
-                <button type="submit" className="btn-save-profile" disabled={saving}>
-                  {saving ? 'Saving...' : 'Save Profile Changes'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
 
         {/* DEMO BOOKINGS & ENQUIRIES PIPELINE */}
         <div className="dashboard-section">
