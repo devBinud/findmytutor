@@ -20,7 +20,6 @@
 - **Rule 3 (The Monetization Engine):** Every new verified tutor receives **2 Free Student Connections** to jumpstart their tutoring business. From the **3rd connection onward**, the tutor pays a nominal platform connection fee (**₹29 only**) to unlock the direct phone and WhatsApp contact of the student.
 
 ---
-
 ## 2. The Auth Problem & Smart Resolution
 
 ### The Current Problem

@@ -220,6 +220,16 @@ export async function updateTutorProfile(tutorId, fields) {
 }
 
 // Admin only (enforced by rules).
+// Admin only. Removes a person's account record and, if they have one, their tutor profile,
+// in one batch. Their Firebase Auth login cannot be removed from the browser: if they sign
+// in again they get a fresh "pending" record. Bookings, reviews and requirements are kept.
+export async function deleteUserAccount(userId) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'users', userId));
+  batch.delete(doc(db, 'tutors', userId));
+  await batch.commit();
+}
+
 export async function setTutorVerification(tutorId, status) {
   await updateDoc(doc(db, 'tutors', tutorId), {
     verificationStatus: status,

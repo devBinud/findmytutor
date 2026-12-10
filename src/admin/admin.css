@@ -205,6 +205,10 @@
   box-shadow: none;
 }
 
+.admin-error-box span {
+  overflow-wrap: anywhere;
+}
+
 .admin-error-box {
   background: #fef2f2;
   border: 1px solid #fecaca;
@@ -1380,4 +1384,295 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* ==========================================
+   DELETE USER CONFIRMATION
+   ========================================== */
+.admin-confirm-modal {
+  max-width: 440px;
+  padding: 1.75rem 1.75rem 1.5rem;
+  text-align: center;
+}
+
+.admin-confirm-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FEE2E2;
+  color: #DC2626;
+  font-size: 1.4rem;
+}
+
+.admin-confirm-modal h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--admin-text-main);
+  margin: 0 0 0.6rem;
+}
+
+.admin-confirm-text {
+  color: #334155;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin: 0 0 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-confirm-note {
+  background: #F8FAFC;
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  color: #64748B;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+  margin: 0 0 1.4rem;
+}
+
+.admin-confirm-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.admin-confirm-actions > button {
+  flex: 1;
+  justify-content: center;
+}
+
+.admin-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  border: none;
+  border-radius: 10px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.admin-btn-danger:hover:not(:disabled) {
+  background: #B91C1C;
+}
+
+.admin-btn-danger:disabled,
+.admin-confirm-actions .admin-btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================
+   USERS TABLE: AVATAR & TUTOR STATUS
+   ========================================== */
+.admin-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 3px #E2E8F0;
+}
+
+.admin-verify-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-verify-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-verify-pill.pending {
+  background: #FEF3C7;
+  color: #B45309;
+}
+
+.admin-verify-pill.verified {
+  background: #D1FAE5;
+  color: #047857;
+}
+
+.admin-verify-pill.rejected {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+.admin-verify-pill.none {
+  background: #F1F5F9;
+  color: #64748B;
+}
+
+/* ==========================================
+   USERS TABLE (bordered grid)
+   ========================================== */
+.users-table th {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  padding: 0.8rem 1rem;
+  white-space: nowrap;
+}
+
+.users-table td {
+  border: 1px solid #E2E8F0;
+  padding: 0.85rem 1rem;
+}
+
+.users-table .align-right {
+  text-align: right;
+}
+
+.admin-empty-row {
+  text-align: center;
+  padding: 2.5rem 1rem !important;
+  color: #64748B;
+}
+
+.admin-user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 220px;
+}
+
+.admin-user-text {
+  min-width: 0;
+}
+
+.admin-user-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #0F172A;
+}
+
+.admin-user-email {
+  display: block;
+  font-size: 0.78rem;
+  color: #64748B;
+  text-decoration: none;
+  margin-top: 1px;
+}
+
+.admin-user-email:hover {
+  color: #0F172A;
+  text-decoration: underline;
+}
+
+.admin-you-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: #E0F2FE;
+  color: #0369A1;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+}
+
+.admin-cell-main {
+  color: #1E293B;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+a.admin-cell-main:hover {
+  text-decoration: underline;
+}
+
+.admin-cell-sub {
+  font-size: 0.75rem;
+  color: #94A3B8;
+  margin-top: 1px;
+}
+
+/* Role pills */
+.admin-role-pill {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.admin-role-pill.pending { background: #FEF3C7; color: #92400E; }
+.admin-role-pill.parent  { background: #DBEAFE; color: #1E40AF; }
+.admin-role-pill.student { background: #E0E7FF; color: #3730A3; }
+.admin-role-pill.org     { background: #F3E8FF; color: #6B21A8; }
+.admin-role-pill.tutor   { background: #D1FAE5; color: #065F46; }
+.admin-role-pill.admin   { background: #1E293B; color: #FFFFFF; }
+
+/* Row actions */
+.admin-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.admin-review-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #A7F3D0;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-review-btn:hover {
+  background: #D1FAE5;
+  border-color: #6EE7B7;
+}
+
+.admin-icon-btn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #64748B;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-icon-btn.danger:hover {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+  color: #DC2626;
+}
+
+.admin-review-btn:focus-visible,
+.admin-icon-btn:focus-visible {
+  outline: 2px solid #0284C7;
+  outline-offset: 2px;
 }

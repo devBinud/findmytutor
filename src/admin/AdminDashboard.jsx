@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   FaCalendarCheck, FaFileCsv, FaMagnifyingGlass, FaEye, FaXmark, FaCheck,
-  FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan, FaUsers,
+  FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan,
+  FaTrashCan, FaTriangleExclamation,
 } from 'react-icons/fa6';
 import { toast } from 'sonner';
 import AdminLayout from './AdminLayout';
 import { useAuth } from '../context/AuthContext';
 import {
   subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, subscribeAllUsers, setTutorVerification,
+  deleteUserAccount,
   updateRequirementStatus, connectionSummary, tutorRating, formatDate,
   BOOKING_STATUS, VERIFICATION, CONNECTION_FEE,
 } from '../lib/db';
@@ -76,6 +78,15 @@ function AdminPanel() {
     ];
     return () => unsubs.forEach((u) => u());
   }, []);
+
+  const tutorsById = useMemo(() => Object.fromEntries(tutors.map((t) => [t.id, t])), [tutors]);
+
+  // From the Users table: open Tutors & Verification showing just this tutor.
+  const reviewTutor = (tutor) => {
+    setVerificationFilter('All');
+    setSearchQuery(tutor.name || '');
+    setActiveTab('tutors');
+  };
 
   const bookingsByTutor = useMemo(() => {
     const map = {};
@@ -183,7 +194,7 @@ function AdminPanel() {
         </div>
       </div>
 
-      {activeTab === 'users' && <UsersTable users={users} />}
+      {activeTab === 'users' && <UsersTable users={users} tutorsById={tutorsById} onReviewTutor={reviewTutor} />}
       {activeTab === 'bookings' && <BookingsTable bookings={bookings} />}
       {activeTab === 'requirements' && <RequirementsTable requirements={requirements} />}
       {activeTab === 'settings' && (
@@ -246,7 +257,7 @@ function AdminPanel() {
                       <td>{idx + 1}</td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <Avatar src={t.photo} name={t.name} size={36} />
+                          <Avatar src={t.photo} name={t.name} size={36} className="admin-avatar" />
                           <div>
                             <strong style={{ color: '#0F172A' }}>{t.name}</strong>
                             <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{t.title}</div>
@@ -340,18 +351,25 @@ const ROLE_LABEL = {
   admin: 'Admin',
 };
 
-const ROLE_STYLE = {
-  pending: { background: '#FEF3C7', color: '#92400E' },
-  parent: { background: '#DBEAFE', color: '#1E40AF' },
-  student: { background: '#E0E7FF', color: '#3730A3' },
-  org: { background: '#F3E8FF', color: '#6B21A8' },
-  tutor: { background: '#D1FAE5', color: '#065F46' },
-  admin: { background: '#0F172A', color: '#FFFFFF' },
+const VERIFY_STYLE = {
+  [VERIFICATION.PENDING]: { label: 'Pending verification', className: 'pending' },
+  [VERIFICATION.VERIFIED]: { label: 'Verified', className: 'verified' },
+  [VERIFICATION.REJECTED]: { label: 'Rejected', className: 'rejected' },
 };
 
-function UsersTable({ users }) {
+// Verification state for tutors; nothing to show for other roles.
+function UserStatus({ user, tutor }) {
+  if (user.role !== 'tutor') return <span className="admin-cell-sub">—</span>;
+  if (!tutor) return <span className="admin-verify-pill none">No tutor profile</span>;
+  const v = VERIFY_STYLE[tutor.verificationStatus] || { label: tutor.verificationStatus || 'Unknown', className: 'none' };
+  return <span className={`admin-verify-pill ${v.className}`}>{v.label}</span>;
+}
+
+function UsersTable({ users, tutorsById, onReviewTutor }) {
+  const { user: currentUser } = useAuth();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
+  const [userToDelete, setUserToDelete] = useState(null);
 
   const counts = useMemo(() => {
     const c = { All: users.length };
@@ -392,54 +410,155 @@ function UsersTable({ users }) {
       </div>
 
       <div className="admin-table-container">
-        <table className="admin-table bordered-grid-table">
+        <table className="admin-table bordered-grid-table users-table">
           <thead>
             <tr>
-              <th style={{ width: '60px' }}>SL</th>
-              <th><FaUsers /> Name & Email</th>
+              <th>User</th>
               <th>Phone</th>
               <th>Role</th>
-              <th>Signed up with</th>
+              <th>Verification</th>
               <th>Joined</th>
               <th>Last login</th>
+              <th className="align-right">Action</th>
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 && (
-              <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No users found.</td></tr>
+              <tr><td colSpan={7} className="admin-empty-row">No users found.</td></tr>
             )}
-            {filtered.map((u, idx) => (
-              <tr key={u.id}>
-                <td>{idx + 1}</td>
-                <td>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Avatar src={u.photoURL} name={u.name || u.email || '?'} size={36} />
-                    <div>
-                      <strong style={{ color: '#0F172A' }}>{u.name || '—'}</strong>
-                      <div style={{ fontSize: '0.78rem', color: '#64748B' }}>
-                        {u.email ? <a href={`mailto:${u.email}`}>{u.email}</a> : '—'}
+            {filtered.map((u) => {
+              const isMe = u.id === currentUser?.uid;
+              const tutor = tutorsById[u.id];
+              const needsReview = u.role === 'tutor' && tutor && tutor.verificationStatus !== VERIFICATION.VERIFIED;
+              return (
+                <tr key={u.id}>
+                  <td>
+                    <div className="admin-user-cell">
+                      <Avatar src={u.photoURL} name={u.name || u.email || '?'} size={40} className="admin-avatar" />
+                      <div className="admin-user-text">
+                        <div className="admin-user-name">
+                          {u.name || 'No name'}
+                          {isMe && <span className="admin-you-tag">You</span>}
+                        </div>
+                        {u.email && <a className="admin-user-email" href={`mailto:${u.email}`}>{u.email}</a>}
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td>{u.phone ? <a href={`tel:${u.phone}`}>{u.phone}</a> : '—'}</td>
-                <td>
-                  <span style={{
-                    ...(ROLE_STYLE[u.role] || { background: '#F1F5F9', color: '#334155' }),
-                    padding: '0.2rem 0.6rem', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap',
-                  }}>
-                    {ROLE_LABEL[u.role] || u.role || 'Unknown'}
-                  </span>
-                </td>
-                <td>{u.signInMethod || '—'}</td>
-                <td>{formatDate(u.createdAt, true) || '—'}</td>
-                <td>{formatDate(u.lastLoginAt, true) || '—'}</td>
-              </tr>
-            ))}
+                  </td>
+                  <td>
+                    {u.phone
+                      ? <a className="admin-cell-main" href={`tel:${u.phone}`}>{u.phone}</a>
+                      : <span className="admin-cell-sub">—</span>}
+                  </td>
+                  <td>
+                    <span className={`admin-role-pill ${u.role || 'unknown'}`}>
+                      {ROLE_LABEL[u.role] || u.role || 'Unknown'}
+                    </span>
+                  </td>
+                  <td>
+                    <UserStatus user={u} tutor={tutor} />
+                  </td>
+                  <td>
+                    <div className="admin-cell-main">{formatDate(u.createdAt, true) || '—'}</div>
+                    {u.signInMethod && <div className="admin-cell-sub">via {u.signInMethod}</div>}
+                  </td>
+                  <td>
+                    <div className="admin-cell-main">{formatDate(u.lastLoginAt, true) || 'Never'}</div>
+                  </td>
+                  <td>
+                    <div className="admin-row-actions">
+                      {needsReview && (
+                        <button type="button" className="admin-review-btn" onClick={() => onReviewTutor(tutor)}>
+                          Review
+                        </button>
+                      )}
+                      {!isMe && (
+                        <button
+                          type="button"
+                          className="admin-icon-btn danger"
+                          onClick={() => setUserToDelete(u)}
+                          title="Delete user"
+                          aria-label={`Delete ${u.name || u.email || 'user'}`}
+                        >
+                          <FaTrashCan />
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
+
+      {userToDelete && (
+        <ConfirmDeleteUser user={userToDelete} onClose={() => setUserToDelete(null)} />
+      )}
     </>
+  );
+}
+
+function ConfirmDeleteUser({ user, onClose }) {
+  const [busy, setBusy] = useState(false);
+  const cancelRef = useRef(null);
+  const label = user.name || user.email || 'this user';
+
+  // Start on "Cancel" so Enter never deletes by accident; Escape closes.
+  useEffect(() => { cancelRef.current?.focus(); }, []);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+
+  const handleDelete = async () => {
+    setBusy(true);
+    try {
+      await deleteUserAccount(user.id);
+      toast.success('User deleted', { description: `${label} has been removed.` });
+      onClose();
+    } catch (err) {
+      toast.error('Could not delete user', { description: err.message });
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-modal-overlay" onClick={() => !busy && onClose()}>
+      <div
+        className="admin-modal admin-confirm-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-delete-title"
+        aria-describedby="confirm-delete-desc"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="admin-confirm-icon"><FaTriangleExclamation /></div>
+        <h2 id="confirm-delete-title">Delete this user?</h2>
+        <div id="confirm-delete-desc">
+          <p className="admin-confirm-text">
+            You are about to delete <strong>{label}</strong>
+            {user.name && user.email ? <> ({user.email})</> : null}
+            {user.role ? <>, {ROLE_LABEL[user.role] || user.role}</> : null}.
+            {user.role === 'tutor' && ' Their tutor profile will also be removed from search.'}
+            {' '}This cannot be undone.
+          </p>
+          <p className="admin-confirm-note">
+            Their demo bookings, reviews and requirements are kept. Their login is not removed:
+            if they sign in again they will have to set up their account from the start. To block
+            them completely, also delete them in Firebase Console → Authentication.
+          </p>
+        </div>
+        <div className="admin-confirm-actions">
+          <button ref={cancelRef} type="button" className="admin-btn-secondary" onClick={onClose} disabled={busy}>
+            Cancel
+          </button>
+          <button type="button" className="admin-btn-danger" onClick={handleDelete} disabled={busy}>
+            <FaTrashCan /> {busy ? 'Deleting...' : 'Yes, delete user'}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

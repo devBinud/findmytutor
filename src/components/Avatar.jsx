@@ -7,10 +7,12 @@ export default function Avatar({ src, name = '', className = '', size }) {
     .map((w) => w.charAt(0).toUpperCase())
     .join('') || '?';
 
-  const sizeStyle = size ? { width: size, height: size } : {};
+  const sizeStyle = size ? { width: size, height: size, flexShrink: 0 } : {};
+  // Without a className there is no CSS to shape the photo, so make it a cropped circle here.
+  const imgShape = className ? {} : { borderRadius: '50%', objectFit: 'cover', display: 'block' };
 
   if (src) {
-    return <img src={src} alt={name} className={className} style={sizeStyle} referrerPolicy="no-referrer" />;
+    return <img src={src} alt={name} className={className} style={{ ...sizeStyle, ...imgShape }} referrerPolicy="no-referrer" />;
   }
   return (
     <div
