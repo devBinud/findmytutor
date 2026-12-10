@@ -26,7 +26,7 @@ export default function FloatingWidgets() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const whatsappUrl = `https://wa.me/917002974378?text=${encodeURIComponent("Hello FindMyTutor team, I need help finding a tutor or booking a demo class.")}`;
+  const whatsappUrl = `https://wa.me/919706393924?text=${encodeURIComponent("Hello FindMyTutor team, I need help finding a tutor or booking a demo class.")}`;
 
   return (
     <a 

@@ -380,7 +380,7 @@ export default function HomePage() {
                 </ol>
 
                 <p className="fee-footnote">
-                  <FaCircleCheck color="#10B981" /> Zero commission on your monthly earnings
+                  <FaCircleCheck color="#10B981" /> Zero commission on your earnings
                 </p>
               </div>
             </div>

@@ -506,7 +506,7 @@ function OnboardingFlow({ user, next, startAsTutor }) {
       {/* Floating Bottom Help Button */}
       <div className="onboarding-bottom-widget">
         <a 
-          href="https://wa.me/917002974378" 
+          href="https://wa.me/919706393924" 
           target="_blank" 
           rel="noopener noreferrer"
           className="onboarding-help-pill"

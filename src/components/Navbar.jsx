@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
-import { FaWhatsapp, FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaXTwitter, FaXmark, FaMagnifyingGlass, FaUser, FaArrowRightFromBracket, FaChevronDown, FaShieldHalved, FaChalkboardUser, FaCalendarCheck, FaCommentDots } from 'react-icons/fa6'
+import { FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaXmark, FaMagnifyingGlass, FaUser, FaArrowRightFromBracket, FaChevronDown, FaShieldHalved, FaChalkboardUser, FaCalendarCheck, FaCommentDots } from 'react-icons/fa6'
 import { FiMenu } from 'react-icons/fi'
 import { logoutUser } from '../firebase'
 import { useAuth } from '../context/AuthContext'
@@ -87,8 +87,6 @@ export default function Navbar() {
         ? [{ to: '/tutor/dashboard', label: 'Tutor Dashboard', icon: FaChalkboardUser }, { to: '/chat', label: 'Messages', icon: FaCommentDots }]
         : [{ to: '/my-bookings', label: 'My Bookings', icon: FaCalendarCheck }, { to: '/chat', label: 'Messages', icon: FaCommentDots }];
 
-  const whatsappUrl = `https://wa.me/917002974378?text=${encodeURIComponent("Hello FindMyTutor team, I need help finding a verified tutor.")}`;
-
   return (
     <header className="fmt-header-wrapper">
       {/* Clean Top Bar */}
@@ -116,17 +114,11 @@ export default function Navbar() {
               <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="topbar-social-icon" aria-label="Facebook" title="Facebook">
                 <FaFacebookF size={13} />
               </a>
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="topbar-social-icon" aria-label="WhatsApp" title="WhatsApp">
-                <FaWhatsapp size={14} />
-              </a>
               <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="topbar-social-icon" aria-label="YouTube" title="YouTube">
                 <FaYoutube size={14} />
               </a>
               <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="topbar-social-icon" aria-label="LinkedIn" title="LinkedIn">
                 <FaLinkedinIn size={13} />
-              </a>
-              <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="topbar-social-icon" aria-label="X (Twitter)" title="X (Twitter)">
-                <FaXTwitter size={13} />
               </a>
             </div>
           </div>
@@ -305,22 +297,14 @@ export default function Navbar() {
           </ul>
         </div>
 
-        <div className="drawer-footer">
-          {authLoading ? null : isLoggedIn ? (
+        {!authLoading && isLoggedIn && (
+          <div className="drawer-footer">
             <button type="button" className="drawer-logout-btn" onClick={handleLogout}>
               <FaArrowRightFromBracket size={15} />
               <span>Sign out</span>
             </button>
-          ) : (
-            <Link to="/login" className="btn-login-transparent drawer-login-btn" onClick={() => setMobileMenuOpen(false)}>
-              Login
-            </Link>
-          )}
-          <Link to="/tutors" className="btn-hero-primary drawer-cta-btn" onClick={() => setMobileMenuOpen(false)}>
-            <FaMagnifyingGlass className="btn-find-tutor-icon" />
-            <span>Find a tutor</span>
-          </Link>
-        </div>
+          </div>
+        )}
       </aside>
     </header>
   )

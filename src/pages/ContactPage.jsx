@@ -3,7 +3,7 @@ import { FaWhatsapp, FaLocationDot, FaCalendarCheck, FaGlobe, FaRoute, FaArrowUp
 import { FadeUp, StaggerContainer, StaggerItem } from '../components/Animated'
 
 export default function ContactPage() {
-  const whatsappNumber = "917002974378";
+  const whatsappNumber = "919706393924";
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello Dr. Niharika Bezboruah, I would like to enquire about consultation.")}`;
   const googleMapsUrl = "https://www.google.com/maps/place/Cureo+Personalised+Homeopathic+Care/@27.4839343,94.9237945,17z/data=!3m1!4b1!4m6!3m5!1s0x3740992dc75e4b9f:0x86f74470d0b8ca74!8m2!3d27.4839343!4d94.9237945!16s%2Fg%2F11y1ypst5k";
 
@@ -41,7 +41,7 @@ export default function ContactPage() {
           </div>
           <h3>Book Consultation Slot</h3>
           <p style={{ lineHeight: 1.8 }}>
-            Schedule your in-person consultation at Dibrugarh with Dr. Niharika Bezboruah (BHMS) using our online portal or WhatsApp support line (+91 70029 74378).
+            Schedule your in-person consultation at Dibrugarh with Dr. Niharika Bezboruah (BHMS) using our online portal or WhatsApp support line (+91 97063 93924).
           </p>
           <div style={{ marginTop: '1rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Link to="/appointment" className="btn-hero-primary" style={{ padding: '0.6rem 1.2rem', fontSize: '0.85rem' }}>

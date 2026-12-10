@@ -1,10 +1,10 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useSeo } from '../lib/seo'
 import { FREE_CONNECTIONS, CONNECTION_FEE } from '../lib/db'
 
 const LAST_UPDATED = '8 December 2026'
-const WHATSAPP = '+91 70029 74378'
-const WHATSAPP_LINK = 'https://wa.me/917002974378'
+const WHATSAPP = '+91 97063 93924'
+const WHATSAPP_LINK = 'https://wa.me/919706393924'
 
 const Contact = () => (
   <>WhatsApp <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">{WHATSAPP}</a> or use the Message Support button on any page.</>
@@ -259,29 +259,13 @@ export default function LegalPage() {
   return (
     <div className="legal-page">
       <div className="search-header-bg">
-        <div className="fmt-container-inner">
+        <div className="fmt-container-inner legal-container">
           <h1 className="page-title">{doc.title}</h1>
           <p className="page-subtitle">Last updated: {LAST_UPDATED}</p>
         </div>
       </div>
 
-      <div className="fmt-container-inner legal-layout">
-        <aside className="legal-aside">
-          <nav className="legal-tabs" aria-label="Legal documents">
-            {Object.entries(DOCS).map(([path, d]) => (
-              <NavLink key={path} to={path} className={({ isActive }) => `legal-tab${isActive ? ' active' : ''}`}>
-                {d.title}
-              </NavLink>
-            ))}
-          </nav>
-          <nav className="legal-toc" aria-label="On this page">
-            <p className="legal-toc-title">On this page</p>
-            {doc.sections.map((s) => (
-              <a key={s.heading} href={`#${slugify(s.heading)}`}>{s.heading}</a>
-            ))}
-          </nav>
-        </aside>
-
+      <div className="fmt-container-inner legal-container legal-layout">
         <article className="legal-article">
           <p className="legal-intro">{doc.intro}</p>
           {doc.sections.map((s, i) => (

@@ -1032,17 +1032,16 @@
   background: var(--bg-card);
   padding: 1.25rem 1.5rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-ui);
+  border: none;
   display: flex;
   align-items: center;
   gap: 1.25rem;
   text-decoration: none;
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+  transition: box-shadow var(--transition-fast);
 }
 
 .category-card:hover {
   box-shadow: var(--shadow-md);
-  border-color: var(--primary);
 }
 
 .cat-icon-wrapper {
@@ -2563,7 +2562,6 @@
   overflow: hidden;
   color: #044E3B;
   font-family: 'Inter', system-ui, sans-serif;
-  border-top: 1px solid #A7F3D0;
 }
 
 .tutorful-footer-watermark {
@@ -3065,8 +3063,8 @@
   gap: 0.85rem;
   padding: 0.85rem 1rem;
   border-radius: 16px;
-  border: 1px solid #E2EFE9;
-  background: #F7FCFA;
+  border: 1px solid transparent;
+  background: transparent;
 }
 
 .fee-step-num {
@@ -3136,13 +3134,21 @@
 .fee-footnote {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
-  padding-top: 1rem;
-  border-top: 1px dashed #D1E7DD;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: #475569;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: #ECFDF5;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #047857;
+  white-space: nowrap;
+}
+
+.fee-footnote svg {
+  flex-shrink: 0;
 }
 
 @media (max-width: 1024px) {
@@ -3376,11 +3382,10 @@
 /* Hover never moves the card itself (a moving card slips out from under the cursor and
    flickers). Only the shadow, border and the icon inside animate. */
 .category-card {
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 .category-card:hover {
   transform: none;
-  border-color: #10B981;
   box-shadow: 0 10px 24px -12px rgba(4, 78, 59, 0.28);
 }
 .category-card .cat-icon-wrapper {
@@ -3407,59 +3412,12 @@
 /* ==========================================
    LEGAL PAGES (Privacy, Cookies, Terms)
    ========================================== */
+.legal-container {
+  max-width: 760px;
+}
 .legal-layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 3rem;
-  align-items: start;
-  padding-top: 3rem;
-  padding-bottom: 5rem;
+  padding: 3rem 1.5rem 5rem;
 }
-.legal-aside {
-  position: sticky;
-  top: 110px;
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-}
-.legal-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.legal-tab {
-  padding: 0.7rem 1rem;
-  border-radius: 12px;
-  font-weight: 600;
-  color: #334155;
-  text-decoration: none;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-.legal-tab:hover { background: #ECFDF5; color: #044E3B; }
-.legal-tab.active { background: #044E3B; color: #fff; }
-.legal-toc {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  border-left: 2px solid #E2E8F0;
-  padding-left: 1rem;
-}
-.legal-toc-title {
-  margin: 0 0 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #94A3B8;
-}
-.legal-toc a {
-  padding: 0.3rem 0;
-  font-size: 0.9rem;
-  color: #64748B;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-.legal-toc a:hover { color: #044E3B; }
 .legal-article {
   max-width: 760px;
   color: #334155;
@@ -3497,10 +3455,10 @@
   text-underline-offset: 2px;
 }
 @media (max-width: 900px) {
-  .legal-layout { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 1.5rem; }
-  .legal-aside { position: static; }
-  .legal-tabs { flex-direction: row; flex-wrap: wrap; }
-  .legal-toc { display: none; }
+  .legal-layout { padding: 1.75rem 1.25rem 3.5rem; }
+  .legal-intro { font-size: 1.02rem; }
+  .legal-section h2 { font-size: 1.15rem; }
+  .legal-article { font-size: 0.95rem; line-height: 1.7; }
 }
 
 /* ==========================================

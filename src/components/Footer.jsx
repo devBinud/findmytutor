@@ -32,7 +32,7 @@ export default function Footer() {
                 <FaFacebookF size={20} />
               </a>
               <a
-                href="https://wa.me/917002974378"
+                href="https://wa.me/919706393924"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="squircle-social-btn"

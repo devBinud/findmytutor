@@ -192,7 +192,7 @@ export default function LoginPage() {
 
       <div className="tutorful-login-bottom-help">
         Need help?{' '}
-        <a href="https://wa.me/917002974378" target="_blank" rel="noopener noreferrer" className="tutorful-bottom-help-link">
+        <a href="https://wa.me/919706393924" target="_blank" rel="noopener noreferrer" className="tutorful-bottom-help-link">
           Contact us
         </a>
       </div>
