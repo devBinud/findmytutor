@@ -479,7 +479,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-ui);
 }
 
 .drawer-brand {
@@ -3673,13 +3672,32 @@
 
   .tutorful-squircles-grid {
     grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  /* Icon on the left, text beside it */
+  .squircle-feature-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
   }
 
   .squircle-icon-box {
-    width: 96px;
-    height: 96px;
-    border-radius: 32px;
-    margin-bottom: 1.1rem;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .squircle-icon-box svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .squircle-feature-title {
+    margin-bottom: 0;
+    font-size: 0.95rem;
   }
 
   /* Tutor recruitment banner */

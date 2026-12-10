@@ -112,7 +112,7 @@
 .admin-logo-wrapper {
   display: flex;
   justify-content: center;
-  margin-bottom: 1.25rem;
+  margin: 0 0 0.75rem;
 }
 
 .admin-login-logo {
@@ -123,13 +123,6 @@
   box-shadow: none;
   border: none;
   mix-blend-mode: multiply;
-}
-
-.admin-login-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin-bottom: 0.35rem;
 }
 
 .admin-login-subtitle {
@@ -918,21 +911,6 @@
   border-color: #22c55e;
   color: #16a34a;
   background: #dcfce7;
-}
-
-.patient-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.patient-name {
-  font-weight: 600;
-  color: var(--admin-text-main);
-}
-
-.patient-meta {
-  font-size: 0.8rem;
-  color: var(--admin-text-muted);
 }
 
 .slot-badge {

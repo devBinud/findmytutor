@@ -13,7 +13,10 @@ import {
   FaStar,
   FaPhone,
   FaWhatsapp,
-  FaCommentDots
+  FaCommentDots,
+  FaHourglassHalf,
+  FaCircleXmark,
+  FaCheck
 } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
@@ -28,6 +31,63 @@ import './TutorDashboard.css'
 import { useSeo } from '../lib/seo'
 
 const splitList = (text) => text.split(',').map((s) => s.trim()).filter(Boolean);
+
+const SUPPORT_WHATSAPP = '919706393924';
+
+// Shown instead of the dashboard until the tutor's profile is verified.
+function VerificationStatus({ tutor }) {
+  const rejected = tutor.verificationStatus === VERIFICATION.REJECTED;
+  const firstName = (tutor.name || '').split(' ')[0] || 'there';
+  const helpText = rejected
+    ? 'Hi, my FindMyTutor tutor profile was not approved. I would like to update my details.'
+    : 'Hi, I registered as a tutor on FindMyTutor and have a question about my profile verification.';
+  const helpUrl = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(helpText)}`;
+
+  return (
+    <div className="fmt-dashboard-page verify-page">
+      <div className={`verify-card ${rejected ? 'is-rejected' : ''}`}>
+        <div className="verify-icon">
+          {rejected ? <FaCircleXmark size={30} /> : <FaHourglassHalf size={28} />}
+        </div>
+
+        <span className="verify-pill">
+          {rejected ? 'Verification not approved' : 'Verification in progress'}
+        </span>
+
+        <h1 className="verify-title">
+          {rejected ? `Sorry, ${firstName}` : `Thanks, ${firstName}!`}
+        </h1>
+        <p className="verify-text">
+          {rejected
+            ? 'We could not approve your tutor profile with the details provided. Message us on WhatsApp and we will help you update them.'
+            : 'Our team is reviewing your tutor profile. Once it is verified, parents and students can find you in search and book demo classes.'}
+        </p>
+
+        {!rejected && (
+          <ol className="verify-steps">
+            <li className="done">
+              <span className="verify-step-dot"><FaCheck size={11} /></span>
+              <span>Profile submitted</span>
+            </li>
+            <li className="current">
+              <span className="verify-step-dot" />
+              <span>Our team verifies your details</span>
+            </li>
+            <li>
+              <span className="verify-step-dot" />
+              <span>Your profile goes live in search</span>
+            </li>
+          </ol>
+        )}
+
+        <a href={helpUrl} target="_blank" rel="noopener noreferrer" className="verify-help-btn">
+          <FaWhatsapp size={18} />
+          <span>{rejected ? 'Message us on WhatsApp' : 'Questions? Chat with us'}</span>
+        </a>
+      </div>
+    </div>
+  );
+}
 
 export default function TutorDashboard() {
   useSeo({ title: 'Tutor Dashboard', noindex: true });
@@ -63,6 +123,7 @@ function Dashboard({ uid, phone }) {
   const summary = connectionSummary(bookings);
   const rating = tutorRating(tutor);
   const isVerified = tutor.verificationStatus === VERIFICATION.VERIFIED;
+  if (!isVerified) return <VerificationStatus tutor={tutor} />;
 
   const startEditing = () => {
     setForm({
@@ -99,9 +160,7 @@ function Dashboard({ uid, phone }) {
         availableSlots: splitList(form.availableSlots),
       });
       setIsEditing(false);
-      toast.success('Profile updated', {
-        description: isVerified ? 'Your changes are live for parents and students.' : 'Changes saved. Your profile is still awaiting verification.'
-      });
+      toast.success('Profile updated', { description: 'Your changes are live for parents and students.' });
     } catch (err) {
       toast.error('Could not save profile', { description: err.message });
     } finally {
@@ -130,15 +189,6 @@ function Dashboard({ uid, phone }) {
   return (
     <div className="fmt-dashboard-page">
       <div className="fmt-container-inner">
-        {!isVerified && (
-          <div style={{ background: '#FEF3C7', border: '1px solid #FCD34D', color: '#92400E', borderRadius: 12, padding: '1rem 1.25rem', marginBottom: '1.25rem' }}>
-            <strong>Verification {tutor.verificationStatus === VERIFICATION.REJECTED ? 'not approved' : 'in progress'}.</strong>{' '}
-            {tutor.verificationStatus === VERIFICATION.REJECTED
-              ? 'Please contact us on WhatsApp to update your details.'
-              : 'Our team is reviewing your profile. It will appear in search once verified. You can complete your profile meanwhile.'}
-          </div>
-        )}
-
         {/* DASHBOARD HEADER HERO CARD */}
         <div className="dashboard-header-card">
           <div className="dash-user-info">
@@ -164,11 +214,9 @@ function Dashboard({ uid, phone }) {
           </div>
 
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            {isVerified && (
-              <Link to={`/tutor/${uid}`} className="btn-edit-profile-action">
-                <span>View Public Profile</span>
-              </Link>
-            )}
+            <Link to={`/tutor/${uid}`} className="btn-edit-profile-action">
+              <span>View Public Profile</span>
+            </Link>
             <button onClick={() => (isEditing ? setIsEditing(false) : startEditing())} className="btn-edit-profile-action">
               <FaPen />
               <span>{isEditing ? 'Cancel Edit' : 'Edit Profile'}</span>
@@ -291,7 +339,7 @@ function Dashboard({ uid, phone }) {
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#64748B' }}>
               <FaGraduationCap size={36} style={{ color: '#CBD5E1', marginBottom: '0.75rem' }} />
               <p style={{ margin: 0, fontWeight: 600 }}>
-                {isVerified ? 'No demo requests yet.' : 'Demo requests will appear here once your profile is verified.'}
+                No demo requests yet.
               </p>
             </div>
           ) : (

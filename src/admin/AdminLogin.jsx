@@ -55,11 +55,10 @@ export default function AdminLogin() {
     <div className="admin-login-container">
       <div className="admin-login-card">
         <div className="admin-login-header">
-          <div className="admin-logo-wrapper">
-            <img src={logoImg} alt="FindMyTutor Logo" className="admin-login-logo" />
-          </div>
-          <h1 className="admin-login-title">FindMyTutor Admin</h1>
-          <p className="admin-login-subtitle">Sign in to manage tutors, demo bookings & requirements</p>
+          <h1 className="admin-logo-wrapper">
+            <img src={logoImg} alt="FindMyTutor Admin" className="admin-login-logo" />
+          </h1>
+          <p className="admin-login-subtitle">Sign in to the admin panel to manage tutors, demo bookings & requirements</p>
         </div>
 
         {error && (

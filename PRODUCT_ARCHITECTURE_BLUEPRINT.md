@@ -13,6 +13,7 @@
 1. **For Parents/Students:** Trust deficit, uncertain tutor quality, and fear of financial lock-in before experiencing the teaching style.
 2. **For Tutors:** High predatory commissions (20% to 50% charged monthly by legacy platforms like UrbanPro or agencies) and dry pipelines of genuine, localized student leads.
 
+
 ### The FindMyTutor Golden Rules
 - **Rule 1 (For Students):** Every tutor offers a **Free 45-Minute Demo Class** before any financial commitment.
 - **Rule 2 (For Tutors):** **0% Monthly Commission Guarantee**. Tutors keep 100% of their monthly tuition fee.
