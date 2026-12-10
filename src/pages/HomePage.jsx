@@ -344,19 +344,44 @@ export default function HomePage() {
 
             <div className="cta-right-box">
               <div className="monetization-preview-card">
-                <h3>Flat Connection Pricing</h3>
-                <div className="fee-row free">
-                  <span>1st Successful Connection</span>
-                  <span className="fee-price">FREE</span>
+                <div className="pricing-card-head">
+                  <span className="pricing-card-kicker">For tutors</span>
+                  <h3>Flat connection pricing</h3>
                 </div>
-                <div className="fee-row free">
-                  <span>2nd Successful Connection</span>
-                  <span className="fee-price">FREE</span>
-                </div>
-                <div className="fee-row paid">
-                  <span>3rd Connection & Beyond</span>
-                  <span className="fee-price">₹29 / connection</span>
-                </div>
+
+                <ol className="fee-steps">
+                  <li className="fee-step free">
+                    <span className="fee-step-num">1</span>
+                    <span className="fee-step-label">
+                      1st connection
+                      <small>Successful student connection</small>
+                    </span>
+                    <span className="fee-step-price">Free</span>
+                  </li>
+                  <li className="fee-step free">
+                    <span className="fee-step-num">2</span>
+                    <span className="fee-step-label">
+                      2nd connection
+                      <small>Successful student connection</small>
+                    </span>
+                    <span className="fee-step-price">Free</span>
+                  </li>
+                  <li className="fee-step paid">
+                    <span className="fee-step-num">3+</span>
+                    <span className="fee-step-label">
+                      3rd onwards
+                      <small>Flat fee per connection</small>
+                    </span>
+                    <span className="fee-step-price">
+                      ₹29
+                      <small>per connection</small>
+                    </span>
+                  </li>
+                </ol>
+
+                <p className="fee-footnote">
+                  <FaCircleCheck color="#10B981" /> Zero commission on your monthly earnings
+                </p>
               </div>
             </div>
           </div>

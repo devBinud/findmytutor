@@ -95,9 +95,17 @@ export default function Navbar() {
       <div className="top-bar-navy">
         <div className="top-bar-container">
           <div className="top-bar-left">
-            <span className="topbar-tagline">
-              <strong>findmytutor</strong> - Discover top local & online verified tutors for free demo classes
-            </span>
+            <div className="topbar-marquee">
+              <div className="topbar-marquee-track">
+                <span className="topbar-tagline">
+                  <strong>findmytutor</strong> - Discover top local & online verified tutors for free demo classes
+                </span>
+                {/* Duplicate copy makes the mobile marquee loop seamlessly */}
+                <span className="topbar-tagline topbar-marquee-dup" aria-hidden="true">
+                  <strong>findmytutor</strong> - Discover top local & online verified tutors for free demo classes
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="top-bar-right">
@@ -238,8 +246,7 @@ export default function Navbar() {
       <aside className={`mobile-right-drawer ${mobileMenuOpen ? 'active' : ''}`}>
         <div className="drawer-header">
           <div className="drawer-brand">
-            <img src={logoImg} alt="FindMyTutor Logo" className="drawer-logo" />
-            <span className="drawer-brand-title">FindMyTutor</span>
+            <img src={logoImg} alt="FindMyTutor" className="drawer-logo" />
           </div>
           <button
             className="drawer-close-btn"

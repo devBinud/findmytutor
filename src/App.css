@@ -482,10 +482,16 @@
   border-bottom: 1px solid var(--border-ui);
 }
 
-.drawer-brand-title {
-  font-weight: 800;
-  font-size: 1.1rem;
-  color: var(--navy-blue);
+.drawer-brand {
+  display: flex;
+  align-items: center;
+}
+
+.drawer-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .drawer-close-btn {
@@ -1018,7 +1024,7 @@
 /* CATEGORIES GRID */
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
 }
 
@@ -1072,7 +1078,7 @@
 /* TUTOR CARDS (PDF SPEC 6) */
 .tutor-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr));
   gap: 1.75rem;
 }
 
@@ -3008,72 +3014,135 @@
   box-shadow: 0 14px 30px rgba(16, 185, 129, 0.45);
 }
 
-/* Monetization Glass Preview Card */
+/* Monetization Pricing Card */
 .monetization-preview-card {
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  padding: 2.25rem;
+  background: #FFFFFF;
+  padding: 1.75rem;
   border-radius: 24px;
   color: #044E3B;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+}
+
+.pricing-card-head {
+  margin-bottom: 1.25rem;
+}
+
+.pricing-card-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #059669;
+  background: #ECFDF5;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  margin-bottom: 0.6rem;
 }
 
 .monetization-preview-card h3 {
   font-family: 'Farro', sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   font-weight: 800;
   color: #044E3B;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 2px solid #ECFDF5;
+  line-height: 1.2;
+  margin: 0;
 }
 
-.fee-row {
+.fee-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.fee-step {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
   align-items: center;
-  padding: 0.85rem 1.1rem;
-  border-radius: 14px;
-  margin-bottom: 0.75rem;
-  font-weight: 600;
-  font-size: 0.92rem;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  border: 1px solid #E2EFE9;
+  background: #F7FCFA;
 }
 
-.fee-row.free {
-  background: #ECFDF5;
-  color: #044E3B;
-  border: 1px solid #d8e9e1;
-}
-
-.fee-row.paid {
-  background: #FFFBEB;
-  color: #92400E;
-  border: 1px solid #FDE68A;
-}
-
-.fee-price {
+.fee-step-num {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 800;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
   font-size: 0.85rem;
+  background: #D1FAE5;
+  color: #047857;
 }
 
-.fee-row.free .fee-price {
-  background: #10B981;
-  color: #FFFFFF;
+.fee-step-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #064E3B;
+  line-height: 1.25;
 }
 
-.fee-row.paid .fee-price {
+.fee-step-label small,
+.fee-step-price small {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #64748B;
+  margin-top: 0.15rem;
+}
+
+.fee-step-price {
+  font-family: 'Farro', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #059669;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.fee-step.paid {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+}
+
+.fee-step.paid .fee-step-num {
   background: #F59E0B;
   color: #FFFFFF;
 }
 
-.fee-note {
-  font-size: 0.82rem;
-  color: #64748B;
-  line-height: 1.5;
-  margin-top: 1.25rem;
-  text-align: center;
+.fee-step.paid .fee-step-label {
+  color: #78350F;
+}
+
+.fee-step.paid .fee-step-price {
+  font-size: 1.6rem;
+  line-height: 1;
+  color: #B45309;
+}
+
+.fee-step.paid .fee-step-price small {
+  font-family: 'Inter', sans-serif;
+  color: #92400E;
+  margin-top: 0.3rem;
+}
+
+.fee-footnote {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px dashed #D1E7DD;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #475569;
 }
 
 @media (max-width: 1024px) {
@@ -3302,7 +3371,7 @@
 }
 
 /* Homepage specializations: 12 cards, 4 per row on wide screens. */
-.categories-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem; }
+.categories-grid { grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 1.1rem; }
 .category-card { align-items: flex-start; padding: 1.15rem 1.2rem; gap: 1rem; }
 /* Hover never moves the card itself (a moving card slips out from under the cursor and
    flickers). Only the shadow, border and the icon inside animate. */
@@ -3432,4 +3501,282 @@
   .legal-aside { position: static; }
   .legal-tabs { flex-direction: row; flex-wrap: wrap; }
   .legal-toc { display: none; }
+}
+
+/* ==========================================
+   MOBILE / TABLET RESPONSIVE OVERRIDES
+   (kept last so they win the cascade)
+   ========================================== */
+
+/* Top bar tagline marquee: static on desktop, scrolls on small screens */
+.topbar-marquee-dup {
+  display: none;
+}
+
+@keyframes topbar-marquee-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (max-width: 900px) {
+  /* Top bar: one line — scrolling tagline on the left, icons on the right */
+  .top-bar-container {
+    flex-wrap: nowrap;
+    gap: 0.85rem;
+  }
+
+  .top-bar-left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .top-bar-right {
+    flex-shrink: 0;
+  }
+
+  .topbar-marquee {
+    overflow: hidden;
+    white-space: nowrap;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  }
+
+  .topbar-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: topbar-marquee-scroll 18s linear infinite;
+  }
+
+  .topbar-marquee:hover .topbar-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .topbar-marquee-track .topbar-tagline {
+    padding-right: 3rem;
+  }
+
+  .topbar-marquee-dup {
+    display: inline;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .topbar-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .topbar-marquee-track {
+    animation: none;
+    width: 100%;
+  }
+
+  .topbar-marquee-dup {
+    display: none;
+  }
+
+  .topbar-marquee-track .topbar-tagline {
+    padding-right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Hero: stack text above the photo instead of a 50/50 split */
+  .tutorful-hero-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tutorful-hero-grid {
+    order: 1;
+    display: block;
+    min-height: 0;
+  }
+
+  .tutorful-hero-left {
+    padding: 2.5rem 1.5rem 1.5rem;
+  }
+
+  .tutorful-hero-right {
+    order: 2;
+    position: relative;
+    left: auto;
+    width: 100%;
+    height: 340px;
+  }
+
+  .tutorful-hero-title {
+    font-size: clamp(2.1rem, 7vw, 2.8rem) !important;
+  }
+
+  .tutorful-hero-desc {
+    padding-top: 0.5rem;
+  }
+
+  /* Green section */
+  .tutorful-green-header-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .tutorful-squircles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Top announcement bar */
+  .top-bar-navy {
+    padding: 0.4rem 0.75rem;
+  }
+
+  .topbar-social-links {
+    gap: 0.7rem;
+  }
+
+  .fmt-navbar {
+    padding: 0.75rem 1rem;
+  }
+
+  /* Hero */
+  .tutorful-hero-left {
+    padding: 2rem 1.25rem 1.25rem;
+  }
+
+  .hero-trustpilot-badge {
+    flex-wrap: wrap;
+    border-radius: 18px;
+    margin-bottom: 1.25rem;
+  }
+
+  .trustpilot-meta {
+    flex-wrap: wrap;
+  }
+
+  .tutorful-hero-desc {
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-cta-group,
+  .btn-tutorful-primary {
+    width: 100%;
+  }
+
+  .tutorful-hero-right {
+    height: 260px;
+  }
+
+  /* Generic sections */
+  .fmt-section {
+    padding: 3rem 1rem;
+  }
+
+  .section-title {
+    font-size: 1.7rem;
+  }
+
+  .section-header-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  /* Statement banner */
+  .tutorful-statement-section {
+    padding: 3rem 1.25rem;
+  }
+
+  .tutorful-statement-text {
+    font-size: 1.35rem;
+  }
+
+  .inline-icon-pill {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+  }
+
+  .inline-avatar-stack img {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Green section */
+  .tutorful-green-section {
+    padding: 3rem 1.25rem 3.5rem;
+  }
+
+  .tutorful-squircles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .squircle-icon-box {
+    width: 96px;
+    height: 96px;
+    border-radius: 32px;
+    margin-bottom: 1.1rem;
+  }
+
+  /* Tutor recruitment banner */
+  .bg-gradient-cta {
+    padding: 3rem 1rem;
+  }
+
+  .cta-banner-card {
+    padding: 2rem 1.25rem;
+    border-radius: 24px;
+  }
+
+  .cta-left h2 {
+    font-size: 1.6rem;
+  }
+
+  .monetization-preview-card {
+    padding: 1.5rem 1.1rem;
+  }
+
+  .fee-step {
+    gap: 0.7rem;
+    padding: 0.8rem 0.85rem;
+  }
+
+  /* Footer */
+  .tutorful-footer {
+    padding: 3rem 1.25rem 1rem;
+  }
+
+  .tutorful-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .tutorful-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .bottom-right-links {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  /* Floating support button: icon only so it doesn't cover content */
+  .tutorful-message-us-btn {
+    bottom: 16px;
+    right: 16px;
+    padding: 0.85rem;
+  }
+
+  .tutorful-message-us-btn span {
+    display: none;
+  }
 }
