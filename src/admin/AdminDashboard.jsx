@@ -3,16 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import {
   FaCalendarCheck, FaFileCsv, FaMagnifyingGlass, FaEye, FaXmark, FaCheck,
   FaCoins, FaShieldHalved, FaGraduationCap, FaClipboardList, FaBan,
-  FaTrashCan, FaTriangleExclamation,
+  FaTrashCan, FaTriangleExclamation, FaPlus,
 } from 'react-icons/fa6';
 import { toast } from 'sonner';
 import AdminLayout from './AdminLayout';
 import { useAuth } from '../context/AuthContext';
 import {
   subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, subscribeAllUsers, setTutorVerification,
-  deleteUserAccount,
-  updateRequirementStatus, connectionSummary, tutorRating, formatDate,
-  BOOKING_STATUS, VERIFICATION, CONNECTION_FEE,
+  deleteUserAccount, subscribeAllWallets, subscribeAllBookingContacts, subscribeAllTopups, adjustCredits,
+  updateRequirementStatus, tutorRating, formatDate, enrolledCount,
+  BOOKING_STATUS, VERIFICATION, FREE_UNLOCKS, UNLOCK_PRICE,
 } from '../lib/db';
 import Avatar from '../components/Avatar';
 import AdminSkeleton from './AdminSkeleton';
@@ -52,6 +52,10 @@ function AdminPanel() {
   const [tutors, setTutors] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [requirements, setRequirements] = useState([]);
+  const [wallets, setWallets] = useState([]);
+  const [contacts, setContacts] = useState([]);
+  const [topups, setTopups] = useState([]);
+  const [creditsFor, setCreditsFor] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [verificationFilter, setVerificationFilter] = useState('All');
@@ -59,7 +63,7 @@ function AdminPanel() {
 
   // Keep the skeleton up until every list has answered once (with data or an error).
   const [loaded, setLoaded] = useState({});
-  const ready = ['users', 'tutors', 'bookings', 'requirements'].every((k) => loaded[k]);
+  const ready = ['users', 'tutors', 'bookings', 'requirements', 'wallets', 'contacts', 'topups'].every((k) => loaded[k]);
 
   useEffect(() => {
     const track = (what, setter) => [
@@ -75,11 +79,16 @@ function AdminPanel() {
       subscribeAllTutors(...track('tutors', setTutors)),
       subscribeAllBookings(...track('bookings', setBookings)),
       subscribeAllRequirements(...track('requirements', setRequirements)),
+      subscribeAllWallets(...track('wallets', setWallets)),
+      subscribeAllBookingContacts(...track('contacts', setContacts)),
+      subscribeAllTopups(...track('topups', setTopups)),
     ];
     return () => unsubs.forEach((u) => u());
   }, []);
 
   const tutorsById = useMemo(() => Object.fromEntries(tutors.map((t) => [t.id, t])), [tutors]);
+  const walletsById = useMemo(() => Object.fromEntries(wallets.map((w) => [w.id, w])), [wallets]);
+  const contactsById = useMemo(() => Object.fromEntries(contacts.map((c) => [c.id, c])), [contacts]);
 
   // From the Users table: open Tutors & Verification showing just this tutor.
   const reviewTutor = (tutor) => {
@@ -95,8 +104,6 @@ function AdminPanel() {
   }, [bookings]);
 
   const metrics = useMemo(() => {
-    let paidConnections = 0;
-    Object.values(bookingsByTutor).forEach((list) => { paidConnections += connectionSummary(list).paidCount; });
     return {
       totalTutors: tutors.length,
       verifiedTutors: tutors.filter((t) => t.verificationStatus === VERIFICATION.VERIFIED).length,
@@ -104,9 +111,10 @@ function AdminPanel() {
       totalBookings: bookings.length,
       finalized: bookings.filter((b) => b.status === BOOKING_STATUS.FINALIZED).length,
       openRequirements: requirements.filter((r) => r.status === 'Open').length,
-      feesDue: paidConnections * CONNECTION_FEE,
+      paidUnlocks: bookings.filter((b) => b.unlockType === 'credit').length,
+      creditSales: topups.reduce((sum, t) => sum + (t.credits > 0 ? Number(t.amountPaid) || 0 : 0), 0),
     };
-  }, [tutors, bookings, requirements, bookingsByTutor]);
+  }, [tutors, bookings, requirements, topups]);
 
   const handleVerifyTutor = async (tutor, status) => {
     try {
@@ -134,16 +142,19 @@ function AdminPanel() {
         users.map((u) => [u.id, u.name, u.email, u.phone, ROLE_LABEL[u.role] || u.role, u.signInMethod, formatDate(u.createdAt, true), formatDate(u.onboardedAt, true), formatDate(u.lastLoginAt, true)]));
     } else if (activeTab === 'bookings') {
       downloadCsv(`FindMyTutor_Bookings_${date}.csv`,
-        ['Booking ID', 'Created', 'Tutor', 'Parent', 'Student', 'Phone', 'Subject', 'Grade', 'Mode', 'Slot', 'Status'],
-        bookings.map((b) => [b.id, formatDate(b.createdAt, true), b.tutorName, b.parentName, b.studentName, b.phone, b.subject, b.grade, b.mode, b.timeSlot, b.status]));
+        ['Booking ID', 'Created', 'Tutor', 'Parent', 'Student', 'Phone', 'Subject', 'Grade', 'Mode', 'Slot', 'Status', 'Tutor accepted'],
+        bookings.map((b) => [b.id, formatDate(b.createdAt, true), b.tutorName, b.parentName, b.studentName, contactsById[b.id]?.phone || b.phone, b.subject, b.grade, b.mode, b.timeSlot, b.status, b.unlocked ? `Accepted (${b.unlockType})` : 'Not accepted']));
     } else if (activeTab === 'requirements') {
       downloadCsv(`FindMyTutor_Requirements_${date}.csv`,
         ['ID', 'Posted', 'Name', 'Email', 'Phone', 'Role', 'Level', 'Subject', 'Mode', 'Area', 'Start', 'Budget', 'Notes', 'Status'],
         requirements.map((r) => [r.id, formatDate(r.createdAt, true), r.parentName, r.parentEmail, r.parentPhone, r.role, r.level, r.subject, r.learningMode, r.location, r.startDate, r.budget, r.notes, r.status]));
     } else {
       downloadCsv(`FindMyTutor_Tutors_${date}.csv`,
-        ['Tutor ID', 'Name', 'Title', 'Location', 'Rating', 'Reviews', 'Hourly Price', 'Verification', 'Finalized Connections'],
-        tutors.map((t) => [t.id, t.name, t.title, t.location, tutorRating(t).label, t.reviewCount || 0, t.hourlyPrice, t.verificationStatus, connectionSummary(bookingsByTutor[t.id]).finalized]));
+        ['Tutor ID', 'Name', 'Title', 'Location', 'Rating', 'Reviews', 'Hourly Price', 'Verification', 'Requests accepted', 'Free used', 'Credits left', 'Students enrolled'],
+        tutors.map((t) => {
+          const w = walletsById[t.id] || {};
+          return [t.id, t.name, t.title, t.location, tutorRating(t).label, t.reviewCount || 0, t.hourlyPrice, t.verificationStatus, w.unlocks || 0, w.freeUsed || 0, w.credits || 0, enrolledCount(bookingsByTutor[t.id])];
+        }));
     }
   };
 
@@ -188,21 +199,23 @@ function AdminPanel() {
         <div className="admin-stat-card ref-style">
           <div className="admin-stat-icon confirmed-green"><FaCoins /></div>
           <div className="admin-stat-info">
-            <p className="stat-label">Connection Fees Due (not collected)</p>
-            <h3 className="stat-value">₹{metrics.feesDue}</h3>
+            <p className="stat-label">Credit sales ({metrics.paidUnlocks} paid requests)</p>
+            <h3 className="stat-value">₹{metrics.creditSales}</h3>
           </div>
         </div>
       </div>
 
       {activeTab === 'users' && <UsersTable users={users} tutorsById={tutorsById} onReviewTutor={reviewTutor} />}
-      {activeTab === 'bookings' && <BookingsTable bookings={bookings} />}
+      {activeTab === 'bookings' && <BookingsTable bookings={bookings} contactsById={contactsById} />}
       {activeTab === 'requirements' && <RequirementsTable requirements={requirements} />}
       {activeTab === 'settings' && (
         <div className="admin-table-container" style={{ padding: '1.5rem' }}>
           <h3 style={{ marginTop: 0 }}>Platform Rules</h3>
           <ul style={{ lineHeight: 1.8, color: '#334155' }}>
             <li>New tutors start as <strong>Pending</strong> and are hidden from search until verified here.</li>
-            <li>First 2 finalized connections per tutor are free; ₹{CONNECTION_FEE} per connection after that (payments not yet integrated).</li>
+            <li>A tutor sees a parent&apos;s phone number only after accepting the demo request. Each tutor&apos;s first {FREE_UNLOCKS} accepted requests are free; after that each one uses 1 credit (₹{UNLOCK_PRICE}). Declining is free.</li>
+            <li>Tutors buy credits by messaging you on WhatsApp and paying by UPI. Add their credits in <strong>Tutors &amp; Verification → + Credits</strong>. Use a negative number to correct a mistake, and add a credit back (note: &quot;Refund&quot;) if a request was fake.</li>
+            <li>Phone numbers, emails and WhatsApp links typed into chat messages or booking notes are hidden automatically.</li>
             <li>Reviews can only be written by a parent whose demo with that tutor has taken place, once per booking.</li>
             <li>Parent phone numbers are visible only to the tutor they booked, and to admins.</li>
             <li>Admin access is granted by setting <code>role: &quot;admin&quot;</code> on a user document in the Firebase console.</li>
@@ -241,7 +254,7 @@ function AdminPanel() {
                   <th>Tutor Name & Subject</th>
                   <th>Location & Mode</th>
                   <th>Pricing</th>
-                  <th>Connections (2 Free)</th>
+                  <th>Requests & Credits</th>
                   <th>Verification</th>
                   <th style={{ textAlign: 'center' }}>Admin Action</th>
                 </tr>
@@ -251,7 +264,8 @@ function AdminPanel() {
                   <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No tutors found.</td></tr>
                 )}
                 {filteredTutors.map((t, idx) => {
-                  const summary = connectionSummary(bookingsByTutor[t.id]);
+                  const w = walletsById[t.id] || {};
+                  const freeLeft = Math.max(0, FREE_UNLOCKS - (w.freeUsed || 0));
                   return (
                     <tr key={t.id}>
                       <td>{idx + 1}</td>
@@ -273,9 +287,16 @@ function AdminPanel() {
                         <div style={{ fontSize: '0.78rem', color: '#10B981' }}>₹{t.monthlyPrice}/mo</div>
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600 }}>{summary.finalized} Enrolled</div>
-                        <div style={{ fontSize: '0.75rem', color: summary.freeRemaining > 0 ? '#10B981' : '#EF4444' }}>
-                          {summary.freeUsed}/2 free used{summary.paidCount ? ` · ${summary.paidCount} paid` : ''}
+                        <div className="admin-credit-cell">
+                          <div>
+                            <div style={{ fontWeight: 600 }}>{w.credits || 0} credit{(w.credits || 0) === 1 ? '' : 's'}</div>
+                            <div style={{ fontSize: '0.75rem', color: freeLeft > 0 ? '#10B981' : '#64748B' }}>
+                              {w.unlocks || 0} accepted · {freeLeft} free left
+                            </div>
+                          </div>
+                          <button type="button" className="table-btn-pill view" onClick={() => setCreditsFor(t)} title="Add or remove credits">
+                            <FaPlus size={10} /> Credits
+                          </button>
                         </div>
                       </td>
                       <td>
@@ -333,12 +354,114 @@ function AdminPanel() {
                 <div className="detail-item"><label>Classes</label><p>{(selectedTutor.classes || []).join(', ')}</p></div>
                 <div className="detail-item"><label>Registered</label><p>{formatDate(selectedTutor.createdAt) || '—'}</p></div>
                 <div className="detail-item" style={{ gridColumn: '1 / -1' }}><label>Bio</label><p>{selectedTutor.bio}</p></div>
+                <div className="detail-item" style={{ gridColumn: '1 / -1' }}>
+                  <label>Credit history</label>
+                  {topups.filter((x) => x.tutorId === selectedTutor.id).length === 0 ? (
+                    <p>No credits added yet.</p>
+                  ) : (
+                    <ul className="admin-credit-history">
+                      {topups.filter((x) => x.tutorId === selectedTutor.id).map((x) => (
+                        <li key={x.id}>
+                          <span className={x.credits > 0 ? 'plus' : 'minus'}>{x.credits > 0 ? `+${x.credits}` : x.credits} credits</span>
+                          {x.amountPaid ? ` · ₹${x.amountPaid}` : ''}
+                          {x.note ? ` · ${x.note}` : ''}
+                          <span className="when"> · {formatDate(x.createdAt, true)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
+      {creditsFor && (
+        <CreditsDialog tutor={creditsFor} wallet={walletsById[creditsFor.id]} onClose={() => setCreditsFor(null)} />
+      )}
     </AdminLayout>
+  );
+}
+
+// Admin adds credits after a tutor pays (or removes them to correct a mistake).
+function CreditsDialog({ tutor, wallet, onClose }) {
+  const { user } = useAuth();
+  const [credits, setCredits] = useState(5);
+  const [amount, setAmount] = useState(5 * UNLOCK_PRICE);
+  const [amountTouched, setAmountTouched] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const current = wallet?.credits || 0;
+  const change = Math.trunc(Number(credits)) || 0;
+
+  const setCreditCount = (value) => {
+    setCredits(value);
+    if (!amountTouched) setAmount(Math.max(0, (Math.trunc(Number(value)) || 0) * UNLOCK_PRICE));
+  };
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await adjustCredits({ tutorId: tutor.id, credits: change, amountPaid: change > 0 ? amount : 0, note, adminUid: user.uid });
+      toast.success(change > 0 ? `${change} credit${change === 1 ? '' : 's'} added` : `${-change} credit${change === -1 ? '' : 's'} removed`, {
+        description: `${tutor.name} now has ${current + change} credit${current + change === 1 ? '' : 's'}.`,
+      });
+      onClose();
+    } catch (err) {
+      toast.error('Could not update credits', { description: err.message });
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-modal-overlay" onClick={() => !busy && onClose()}>
+      <form className="admin-modal admin-credits-modal" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit} role="dialog" aria-modal="true" aria-labelledby="credits-title">
+        <div className="admin-modal-header">
+          <h2 id="credits-title">Credits for {tutor.name}</h2>
+          <button type="button" className="admin-modal-close" onClick={onClose} aria-label="Close"><FaXmark /></button>
+        </div>
+        <div className="admin-modal-body">
+          <p className="admin-credits-current">
+            Current balance: <strong>{current} credit{current === 1 ? '' : 's'}</strong>
+            {' '}· {Math.max(0, FREE_UNLOCKS - (wallet?.freeUsed || 0))} free request{FREE_UNLOCKS - (wallet?.freeUsed || 0) === 1 ? '' : 's'} left
+          </p>
+
+          <label className="admin-form-label" htmlFor="credits-count">Credits to add</label>
+          <div className="admin-credits-quick">
+            {[1, 5, 10, 20].map((n) => (
+              <button type="button" key={n} className={`table-btn-pill ${change === n ? 'view active' : ''}`} onClick={() => setCreditCount(n)}>+{n}</button>
+            ))}
+          </div>
+          <input id="credits-count" type="number" className="admin-form-input plain" value={credits} onChange={(e) => setCreditCount(e.target.value)} step="1" />
+          <p className="admin-credits-hint">Use a negative number (e.g. -1) to remove credits added by mistake.</p>
+
+          {change > 0 && (
+            <>
+              <label className="admin-form-label" htmlFor="credits-amount">Amount received (₹)</label>
+              <input id="credits-amount" type="number" min="0" className="admin-form-input plain" value={amount} onChange={(e) => { setAmountTouched(true); setAmount(e.target.value); }} />
+              <p className="admin-credits-hint">Enter 0 for free or refunded credits.</p>
+            </>
+          )}
+
+          <label className="admin-form-label" htmlFor="credits-note">Note (optional)</label>
+          <input id="credits-note" type="text" className="admin-form-input plain" maxLength={140} placeholder="e.g. UPI ref 4821, or Refund: fake request" value={note} onChange={(e) => setNote(e.target.value)} />
+
+          <div className="admin-confirm-actions" style={{ marginTop: '1.25rem' }}>
+            <button type="button" className="admin-btn-secondary" onClick={onClose} disabled={busy}>Cancel</button>
+            <button type="submit" className="admin-btn-primary-solid" disabled={busy || !change || current + change < 0}>
+              {busy ? 'Saving…' : change >= 0 ? `Add ${change || ''} credit${change === 1 ? '' : 's'}` : `Remove ${-change} credit${change === -1 ? '' : 's'}`}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
   );
 }
 
@@ -562,7 +685,7 @@ function ConfirmDeleteUser({ user, onClose }) {
   );
 }
 
-function BookingsTable({ bookings }) {
+function BookingsTable({ bookings, contactsById }) {
   return (
     <div className="admin-table-container">
       <table className="admin-table bordered-grid-table">
@@ -575,11 +698,12 @@ function BookingsTable({ bookings }) {
             <th>Subject & Grade</th>
             <th>Slot & Mode</th>
             <th>Status</th>
+            <th>Tutor accepted</th>
           </tr>
         </thead>
         <tbody>
           {bookings.length === 0 && (
-            <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No bookings yet.</td></tr>
+            <tr><td colSpan={8} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No bookings yet.</td></tr>
           )}
           {bookings.map((b) => (
             <tr key={b.id}>
@@ -589,7 +713,7 @@ function BookingsTable({ bookings }) {
                 <div>{b.parentName || '—'}</div>
                 <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{b.studentName}</div>
               </td>
-              <td>{b.phone}</td>
+              <td>{contactsById[b.id]?.phone || b.phone || '—'}</td>
               <td>
                 <div>{b.subject}</div>
                 <div style={{ fontSize: '0.78rem', color: '#64748B' }}>{b.grade}</div>
@@ -602,6 +726,11 @@ function BookingsTable({ bookings }) {
                 <span className={`status-pill ${b.status === BOOKING_STATUS.FINALIZED || b.status === BOOKING_STATUS.CONFIRMED ? 'Confirmed' : 'Pending'}`}>
                   {b.status}
                 </span>
+              </td>
+              <td>
+                {b.unlocked
+                  ? <span className="admin-verify-pill verified">{b.unlockType === 'credit' ? 'Yes · 1 credit' : 'Yes · free'}</span>
+                  : <span className="admin-verify-pill none">Not yet</span>}
               </td>
             </tr>
           ))}

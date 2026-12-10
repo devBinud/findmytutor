@@ -328,12 +328,12 @@ export default function HomePage() {
               <h2>Join FindMyTutor & Connect With Local Students</h2>
               <p>
                 Register for free, showcase your qualifications, receive direct enquiries, and offer demo classes.
-                <strong> Your first 2 successful student connections are completely FREE!</strong>
+                <strong> Your first 2 student requests are completely FREE!</strong>
               </p>
               <ul className="cta-checklist">
                 <li><FaCircleCheck color="#10B981" /> Free professional teaching profile</li>
                 <li><FaCircleCheck color="#10B981" /> Zero commission on your monthly earnings</li>
-                <li><FaCircleCheck color="#10B981" /> Nominal ₹29 flat fee only after your 2 free connections</li>
+                <li><FaCircleCheck color="#10B981" /> Just ₹29 per new student request after your first 2</li>
               </ul>
               <div className="cta-btn-group">
                 <Link to="/get-started?as=tutor" className="btn-primary btn-lg">
@@ -346,23 +346,23 @@ export default function HomePage() {
               <div className="monetization-preview-card">
                 <div className="pricing-card-head">
                   <span className="pricing-card-kicker">For tutors</span>
-                  <h3>Flat connection pricing</h3>
+                  <h3>Pay only for new students</h3>
                 </div>
 
                 <ol className="fee-steps">
                   <li className="fee-step free">
                     <span className="fee-step-num">1</span>
                     <span className="fee-step-label">
-                      1st connection
-                      <small>Successful student connection</small>
+                      1st request
+                      <small>Accept and get the parent&apos;s contact</small>
                     </span>
                     <span className="fee-step-price">Free</span>
                   </li>
                   <li className="fee-step free">
                     <span className="fee-step-num">2</span>
                     <span className="fee-step-label">
-                      2nd connection
-                      <small>Successful student connection</small>
+                      2nd request
+                      <small>Accept and get the parent&apos;s contact</small>
                     </span>
                     <span className="fee-step-price">Free</span>
                   </li>
@@ -370,11 +370,11 @@ export default function HomePage() {
                     <span className="fee-step-num">3+</span>
                     <span className="fee-step-label">
                       3rd onwards
-                      <small>Flat fee per connection</small>
+                      <small>1 credit per request you accept</small>
                     </span>
                     <span className="fee-step-price">
                       ₹29
-                      <small>per connection</small>
+                      <small>per request</small>
                     </span>
                   </li>
                 </ol>

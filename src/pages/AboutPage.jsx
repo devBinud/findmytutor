@@ -27,13 +27,13 @@ export default function AboutPage() {
           </h3>
           <ul style={{ listStyle: 'none', padding: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FaCircleCheck color="#10B981" /> <strong>2 Free Connections:</strong> Every tutor receives their first 2 student connections for FREE.
+              <FaCircleCheck color="#10B981" /> <strong>2 Free Requests:</strong> Every tutor accepts their first 2 student requests for FREE.
             </li>
             <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <FaCircleCheck color="#10B981" /> <strong>Zero Monthly Commission:</strong> We never take a cut of your monthly tuition fees.
             </li>
             <li style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <FaCircleCheck color="#10B981" /> <strong>Flat Connection Fee:</strong> Nominal ₹29 flat fee applies only for connections beyond the free allowance.
+              <FaCircleCheck color="#10B981" /> <strong>Pay Per New Student:</strong> After that, ₹29 (1 credit) only when you accept a request. Declining is free.
             </li>
           </ul>
 

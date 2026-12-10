@@ -225,7 +225,7 @@ function OnboardingFlow({ user, next, startAsTutor }) {
             </h1>
             <p className="onboarding-sub-title">
               {isTutor 
-                ? 'Join Assam’s premier tutoring network. Your first 2 student connections are free.'
+                ? 'Join Assam’s premier tutoring network. Your first 2 student requests are free.'
                 : 'One quick question so we can set up the right account for you.'}
             </p>
           </div>

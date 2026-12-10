@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { 
   FaMagnifyingGlass, 
@@ -7,7 +7,9 @@ import {
   FaLocationDot, 
   FaFilter,
   FaArrowRotateLeft,
-  FaCheck
+  FaCheck,
+  FaSliders,
+  FaXmark
 } from 'react-icons/fa6'
 import { useVerifiedTutors } from '../lib/hooks'
 import { tutorRating } from '../lib/db'
@@ -55,6 +57,19 @@ export default function TutorSearchPage() {
   const [maxPrice, setMaxPrice] = useState(1000);
   const [freeDemoOnly, setFreeDemoOnly] = useState(false);
   const [locationQuery, setLocationQuery] = useState(searchParams.get('location') || '');
+  // Phones: filters open in a bottom sheet instead of taking up the page.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!filtersOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => { if (e.key === 'Escape') setFiltersOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', onKey); };
+  }, [filtersOpen]);
+
+  const activeFilterCount = [subjectFilter, modeFilter, maxPrice !== 1000, freeDemoOnly, locationQuery].filter(Boolean).length;
 
   // Reset Filters
   const handleReset = () => {
@@ -111,8 +126,13 @@ export default function TutorSearchPage() {
       </div>
 
       <div className="fmt-container-inner search-layout-container">
-        {/* FILTER SIDEBAR */}
-        <aside className="filter-sidebar">
+        {/* FILTER SIDEBAR (desktop) / BOTTOM SHEET (phones) */}
+        <div
+          className={`filter-sheet-backdrop ${filtersOpen ? 'open' : ''}`}
+          onClick={() => setFiltersOpen(false)}
+          aria-hidden="true"
+        />
+        <aside className={`filter-sidebar ${filtersOpen ? 'open' : ''}`} aria-label="Filters">
           <div className="filter-header">
             <div className="filter-title-wrap">
               <span className="filter-icon-badge">
@@ -125,6 +145,9 @@ export default function TutorSearchPage() {
                 <FaArrowRotateLeft size={11} /> Reset
               </button>
             ) : null}
+            <button type="button" className="filter-sheet-close" onClick={() => setFiltersOpen(false)} aria-label="Close filters">
+              <FaXmark size={18} />
+            </button>
           </div>
 
           <div className="filter-group">
@@ -218,6 +241,12 @@ export default function TutorSearchPage() {
               </div>
             </label>
           </div>
+
+          <div className="filter-sheet-footer">
+            <button type="button" className="btn-primary btn-full" onClick={() => setFiltersOpen(false)}>
+              Show {filteredTutors.length} {filteredTutors.length === 1 ? 'tutor' : 'tutors'}
+            </button>
+          </div>
         </aside>
 
         {/* RESULTS CONTENT */}
@@ -225,20 +254,12 @@ export default function TutorSearchPage() {
           {!loading && tutors.length > 0 && (
             <div className="results-toolbar">
               <p className="results-count">
-                Showing <strong>{filteredTutors.length}</strong> verified {filteredTutors.length === 1 ? 'tutor' : 'tutors'} available
+                Showing <strong>{filteredTutors.length}</strong> verified {filteredTutors.length === 1 ? 'tutor' : 'tutors'}
               </p>
-            </div>
-          )}
-
-          {!loading && tutors.length > 0 && (
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap',
-              background: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: 12, padding: '0.9rem 1.1rem', marginBottom: '1rem',
-            }}>
-              <span style={{ color: '#065F46', fontWeight: 600 }}>
-                Can&apos;t find the right tutor? Tell us what you need and our team will help match one.
-              </span>
-              <Link to="/post-requirement" className="btn-secondary btn-sm">Post your requirement</Link>
+              <button type="button" className="mobile-filter-btn" onClick={() => setFiltersOpen(true)}>
+                <FaSliders size={13} /> Filters
+                {activeFilterCount > 0 && <span className="mobile-filter-count">{activeFilterCount}</span>}
+              </button>
             </div>
           )}
 
@@ -332,6 +353,11 @@ export default function TutorSearchPage() {
                   </div>
                 </div>
               ))}
+
+              <div className="find-help-banner">
+                <span>Can&apos;t find the right tutor? Tell us what you need and our team will help match one.</span>
+                <Link to="/post-requirement" className="btn-secondary btn-sm">Post your requirement</Link>
+              </div>
             </div>
           )}
         </main>

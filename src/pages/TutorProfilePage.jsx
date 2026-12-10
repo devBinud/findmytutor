@@ -4,7 +4,7 @@ import {
   FaStar,
   FaCircleCheck,
   FaLocationDot,
-  FaCommentDots,
+  FaRegMessage,
   FaGraduationCap,
   FaAward,
   FaClock,
@@ -196,7 +196,7 @@ export default function TutorProfilePage() {
                     Book Free Demo Slot
                   </Link>
                   <Link to={`/chat?tutorId=${tutor.id}`} className="btn-secondary btn-lg btn-full">
-                    <FaCommentDots /> Message Tutor
+                    <FaRegMessage /> Message Tutor
                   </Link>
                 </div>
               )}

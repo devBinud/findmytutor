@@ -18,7 +18,7 @@ export default function PhilosophyPage() {
     },
     {
       question: "How does FindMyTutor monetize? Is there a monthly commission?",
-      english: "No! FindMyTutor does NOT charge a percentage commission on tutors' monthly earnings or tuition fees. Every tutor gets their first 2 successful student connections completely FREE. After the 2 free connections, a flat Successful Connection Fee of ₹29 applies per deal."
+      english: "Parents and students use FindMyTutor for free. Tutors join free and pay nothing on their monthly earnings or tuition fees: no commission. A tutor pays only when they accept a demo request and see the parent's contact details. Every tutor's first 2 accepted requests are free; after that, each one uses 1 credit (₹29). Declining a request is always free."
     },
     {
       question: "How are tutors verified on the platform?",
@@ -29,8 +29,8 @@ export default function PhilosophyPage() {
       english: "Yes! Tutors list their teaching mode preferences on their profile—Online, Offline (In-Person at tutor/student location), or Both. You can filter tutors by mode during search."
     },
     {
-      question: "How can tutors request payout or manage deals?",
-      english: "Tutors manage incoming enquiries and mark deals as finalized directly from the Tutor Dashboard. The system automatically tracks free connection allowances (2 max free) and generates connection fee receipts when applicable."
+      question: "How do tutors accept requests and buy credits?",
+      english: "New demo requests appear in the Tutor Dashboard with the student's class, subject and preferred time. The parent's phone number stays hidden until the tutor taps Accept, which uses one free request or one credit. To buy credits, tutors tap Buy credits and message us on WhatsApp; we add the credits as soon as the payment arrives. If an accepted request turns out to be fake, we return the credit."
     }
   ];
 
@@ -54,7 +54,7 @@ export default function PhilosophyPage() {
       <div className="fmt-container-inner">
         <FadeUp className="section-header text-center">
           <h2 className="section-title">Everything You Need To Know About FindMyTutor</h2>
-          <p className="section-desc">Clear answers on demo bookings, teacher verification, and our transparent 2-free connection business model.</p>
+          <p className="section-desc">Clear answers on demo bookings, teacher verification, and our simple pricing: free for parents, and the first 2 requests free for tutors.</p>
         </FadeUp>
 
         <StaggerContainer className="faq-container">

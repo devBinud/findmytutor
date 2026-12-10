@@ -3,7 +3,11 @@
 // Collections (security in /firestore.rules):
 //   users/{uid}                     private account: role, name, email, phone
 //   tutors/{uid}                    public tutor profile (doc id = tutor's auth uid)
-//   bookings/{id}                   demo bookings: parent <-> tutor
+//   bookings/{id}                   demo bookings: parent <-> tutor (no phone/email here)
+//   bookingContacts/{bookingId}     the parent's phone + email for a booking; the tutor can read
+//                                   it only after unlocking the booking
+//   wallets/{tutorUid}              a tutor's unlocks: free unlocks used, credits left
+//   creditTopups/{id}               every credit change an admin makes (payments, refunds)
 //   reviews/{bookingId}             one review per booking, only after a demo took place
 //   requirements/{id}               tuition requirements posted by parents/students
 //   conversations/{parentUid_tutorUid}            chat thread metadata
@@ -38,8 +42,13 @@ export const REVIEWABLE_STATUSES = [
 
 export const VERIFICATION = { PENDING: 'Pending', VERIFIED: 'Verified', REJECTED: 'Rejected' };
 
-export const FREE_CONNECTIONS = 2;
-export const CONNECTION_FEE = 29;
+// Business model: a tutor pays when they accept a demo request and see the parent's contact
+// details (an "unlock"), not after the student enrolls. The first FREE_UNLOCKS are free; after
+// that each unlock uses 1 credit. Credits are bought from FindMyTutor (UPI / WhatsApp for now)
+// and added by an admin. FREE_UNLOCKS must match freeUnlocks() in firestore.rules.
+export const FREE_UNLOCKS = 2;
+export const UNLOCK_PRICE = 29;
+export const SUPPORT_WHATSAPP = '919706393924';
 
 // ------------------------------------------------------------------ helpers
 
@@ -70,18 +79,28 @@ export function tutorRating(tutor) {
   return { value, count, label: value.toFixed(1) };
 }
 
-// "2 free connections, then a fee" summary, derived from finalized bookings.
-// Nothing is charged automatically; payments are not wired up yet.
-export function connectionSummary(bookings = []) {
-  const finalized = bookings.filter((b) => b.status === BOOKING_STATUS.FINALIZED).length;
-  const freeUsed = Math.min(FREE_CONNECTIONS, finalized);
-  return {
-    finalized,
-    freeUsed,
-    freeRemaining: FREE_CONNECTIONS - freeUsed,
-    paidCount: Math.max(0, finalized - FREE_CONNECTIONS),
-    feeAmount: CONNECTION_FEE,
-  };
+// Hides phone numbers, emails and WhatsApp links in free text (chat, booking notes), so contact
+// details are shared through an unlock rather than around it. A nudge, not a guarantee.
+const PHONE_RE = /(?:\+?\d[\s\-()]*){10,}/g;
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const WHATSAPP_LINK_RE = /(?:https?:\/\/)?(?:wa\.me|api\.whatsapp\.com|chat\.whatsapp\.com)\/\S*/gi;
+
+export function maskContactInfo(text = '') {
+  return text
+    .replace(WHATSAPP_LINK_RE, '[link hidden]')
+    .replace(EMAIL_RE, '[email hidden]')
+    .replace(PHONE_RE, (m) => (/\s$/.test(m) ? '[number hidden] ' : '[number hidden]'));
+}
+
+export const enrolledCount = (bookings = []) => bookings.filter((b) => b.status === BOOKING_STATUS.FINALIZED).length;
+
+// What one more unlock would cost this tutor right now.
+export function unlockQuote(wallet) {
+  const freeUsed = wallet?.freeUsed || 0;
+  const credits = wallet?.credits || 0;
+  const freeLeft = Math.max(0, FREE_UNLOCKS - freeUsed);
+  if (freeLeft > 0) return { type: 'free', freeLeft, credits, canUnlock: true };
+  return { type: 'credit', freeLeft: 0, credits, canUnlock: credits >= 1 };
 }
 
 // --------------------------------------------------------------------- users
@@ -240,14 +259,37 @@ export async function setTutorVerification(tutorId, status) {
 
 // ------------------------------------------------------------------ bookings
 
-export async function createBooking(data) {
-  const ref = await addDoc(collection(db, 'bookings'), {
+// The booking (visible to the tutor straight away) and the parent's contact details (visible
+// to the tutor only after they unlock it) are written together.
+export async function createBooking({ phone, email, notes, ...data }) {
+  const bookingRef = doc(collection(db, 'bookings'));
+  const batch = writeBatch(db);
+  batch.set(bookingRef, {
     ...data,
+    notes: maskContactInfo(notes || ''),
     status: BOOKING_STATUS.REQUESTED,
+    unlocked: false,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
-  return ref.id;
+  batch.set(doc(db, 'bookingContacts', bookingRef.id), {
+    parentUid: data.parentUid,
+    tutorId: data.tutorId,
+    phone: (phone || '').trim(),
+    email: (email || '').trim(),
+    createdAt: serverTimestamp(),
+  });
+  await batch.commit();
+  return bookingRef.id;
+}
+
+export async function getBookingContact(bookingId) {
+  const snap = await getDoc(doc(db, 'bookingContacts', bookingId));
+  return snap.exists() ? withId(snap) : null;
+}
+
+export function subscribeAllBookingContacts(onData, onError) {
+  return onSnapshot(collection(db, 'bookingContacts'), (snap) => onData(snap.docs.map(withId)), onError);
 }
 
 export function subscribeTutorBookings(tutorId, onData, onError) {
@@ -272,6 +314,94 @@ export function subscribeAllBookings(onData, onError) {
 
 export async function updateBookingStatus(bookingId, status) {
   await updateDoc(doc(db, 'bookings', bookingId), { status, updatedAt: serverTimestamp() });
+}
+
+// ------------------------------------------------------------------- wallets
+
+export function subscribeWallet(tutorId, onData, onError) {
+  return onSnapshot(doc(db, 'wallets', tutorId), (snap) => onData(snap.exists() ? withId(snap) : null), onError);
+}
+
+export function subscribeAllWallets(onData, onError) {
+  return onSnapshot(collection(db, 'wallets'), (snap) => onData(snap.docs.map(withId)), onError);
+}
+
+// Creates the tutor's empty wallet the first time it is needed.
+export async function ensureWallet(tutorId) {
+  const ref = doc(db, 'wallets', tutorId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    await setDoc(ref, { credits: 0, freeUsed: 0, unlocks: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  }
+}
+
+export class NoCreditsError extends Error {
+  constructor() {
+    super('You have used your free unlocks and have no credits left.');
+    this.name = 'NoCreditsError';
+  }
+}
+
+// Tutor accepts a demo request: spends 1 free unlock (or 1 credit) and the booking becomes
+// unlocked, so its contact details become readable. Both writes succeed or neither does,
+// and firestore.rules checks the arithmetic.
+export async function unlockBooking(tutorId, bookingId) {
+  await ensureWallet(tutorId);
+  const walletRef = doc(db, 'wallets', tutorId);
+  const bookingRef = doc(db, 'bookings', bookingId);
+  return runTransaction(db, async (tx) => {
+    const [walletSnap, bookingSnap] = await Promise.all([tx.get(walletRef), tx.get(bookingRef)]);
+    if (!bookingSnap.exists()) throw new Error('This request no longer exists.');
+    if (bookingSnap.data().unlocked) return { alreadyUnlocked: true };
+    const wallet = walletSnap.data();
+    const quote = unlockQuote(wallet);
+    if (!quote.canUnlock) throw new NoCreditsError();
+    const free = quote.type === 'free';
+    tx.update(walletRef, {
+      unlocks: (wallet.unlocks || 0) + 1,
+      freeUsed: free ? wallet.freeUsed + 1 : wallet.freeUsed,
+      credits: free ? wallet.credits : wallet.credits - 1,
+      lastUnlockedBooking: bookingId,
+      updatedAt: serverTimestamp(),
+    });
+    tx.update(bookingRef, {
+      unlocked: true,
+      unlockType: quote.type,
+      unlockedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { type: quote.type };
+  });
+}
+
+// Admin only. Adds (or, with a negative number, removes) credits and records why.
+export async function adjustCredits({ tutorId, credits, amountPaid = 0, note = '', adminUid }) {
+  const change = Math.trunc(Number(credits));
+  if (!change) throw new Error('Enter a number of credits.');
+  const walletRef = doc(db, 'wallets', tutorId);
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(walletRef);
+    const current = snap.exists() ? snap.data().credits || 0 : 0;
+    const next = current + change;
+    if (next < 0) throw new Error(`This tutor only has ${current} credit${current === 1 ? '' : 's'}.`);
+    if (snap.exists()) {
+      tx.update(walletRef, { credits: next, updatedAt: serverTimestamp() });
+    } else {
+      tx.set(walletRef, { credits: next, freeUsed: 0, unlocks: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }
+    tx.set(doc(collection(db, 'creditTopups')), {
+      tutorId,
+      credits: change,
+      amountPaid: Number(amountPaid) || 0,
+      note: note.trim(),
+      adminUid,
+      createdAt: serverTimestamp(),
+    });
+  });
+}
+
+export function subscribeAllTopups(onData, onError) {
+  return onSnapshot(collection(db, 'creditTopups'), (snap) => onData(snap.docs.map(withId).sort(byNewest)), onError);
 }
 
 // ------------------------------------------------------------------- reviews
@@ -391,7 +521,7 @@ export function subscribeMessages(convId, onData, onError) {
 }
 
 export async function sendMessage(convId, senderUid, text) {
-  const body = text.trim();
+  const body = maskContactInfo(text.trim());
   if (!body) return;
   const batch = writeBatch(db);
   batch.set(doc(collection(db, 'conversations', convId, 'messages')), {

@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   FaCalendarCheck,
-  FaCircleCheck,
-  FaCoins,
   FaUserCheck,
   FaPen,
   FaShieldHalved,
@@ -16,21 +14,28 @@ import {
   FaCommentDots,
   FaHourglassHalf,
   FaCircleXmark,
-  FaCheck
+  FaCheck,
+  FaLock,
+  FaLockOpen,
+  FaWallet,
+  FaXmark
 } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 import { useTutor } from '../lib/hooks'
 import {
-  subscribeTutorBookings, updateBookingStatus, connectionSummary, tutorRating,
-  formatDate, BOOKING_STATUS, VERIFICATION, FREE_CONNECTIONS,
+  subscribeTutorBookings, updateBookingStatus, tutorRating, formatDate,
+  subscribeWallet, ensureWallet, unlockBooking, getBookingContact, unlockQuote, enrolledCount, NoCreditsError,
+  BOOKING_STATUS, VERIFICATION, FREE_UNLOCKS, UNLOCK_PRICE, SUPPORT_WHATSAPP,
 } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import './TutorDashboard.css'
 import { useSeo } from '../lib/seo'
 
-const SUPPORT_WHATSAPP = '919706393924';
+const buyCreditsUrl = (name) => `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+  `Hi FindMyTutor, I am ${name || 'a tutor'}. I would like to buy credits to accept more student requests.`
+)}`;
 
 // Shown instead of the dashboard until the tutor's profile is verified.
 function VerificationStatus({ tutor }) {
@@ -102,6 +107,9 @@ function Dashboard({ uid, phone }) {
   const { tutor, loading } = useTutor(uid);
   const [bookings, setBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(true);
+  const [wallet, setWallet] = useState(null);
+  const [contacts, setContacts] = useState({});
+  const [toUnlock, setToUnlock] = useState(null);
 
   useEffect(() => subscribeTutorBookings(
     uid,
@@ -109,31 +117,50 @@ function Dashboard({ uid, phone }) {
     (err) => { console.warn('Bookings failed to load:', err); setBookingsLoading(false); }
   ), [uid]);
 
+  useEffect(() => {
+    ensureWallet(uid).catch((err) => console.warn('Could not create wallet:', err));
+    return subscribeWallet(uid, setWallet, (err) => console.warn('Wallet failed to load:', err));
+  }, [uid]);
+
+  // Contact details of unlocked requests (readable only once unlocked).
+  useEffect(() => {
+    const missing = bookings.filter((b) => b.unlocked && !(b.id in contacts));
+    if (!missing.length) return;
+    let cancelled = false;
+    Promise.all(missing.map((b) => getBookingContact(b.id).then((c) => [b.id, c]).catch(() => [b.id, null])))
+      .then((pairs) => { if (!cancelled) setContacts((prev) => ({ ...prev, ...Object.fromEntries(pairs) })); });
+    return () => { cancelled = true; };
+  }, [bookings, contacts]);
+
   if (loading) return <LoadingState text="Loading your dashboard..." />;
   if (!tutor) {
     return <MessageState title="No tutor profile yet" text="Complete registration to create your teaching profile." actionTo="/get-started" actionLabel="Create profile" />;
   }
 
-  const summary = connectionSummary(bookings);
   const rating = tutorRating(tutor);
   const isVerified = tutor.verificationStatus === VERIFICATION.VERIFIED;
   if (!isVerified) return <VerificationStatus tutor={tutor} />;
 
+  const quote = unlockQuote(wallet);
+  const enrolled = enrolledCount(bookings);
+  const newRequests = bookings.filter((b) => !b.unlocked && b.status === BOOKING_STATUS.REQUESTED).length;
+
   const handleUpdateStatus = async (booking, newStatus) => {
     try {
       await updateBookingStatus(booking.id, newStatus);
-      if (newStatus === BOOKING_STATUS.FINALIZED) {
-        const isFree = summary.finalized < FREE_CONNECTIONS;
-        toast.success('Deal finalized', {
-          description: isFree
-            ? 'This connection is free under your first 2 free connections.'
-            : `You have used your free connections. A ₹${summary.feeAmount} connection fee applies to this one.`
-        });
-      } else {
-        toast.info('Status updated', { description: `${booking.studentName || 'Booking'} is now "${newStatus}".` });
-      }
+      toast.info('Status updated', { description: `${booking.studentName || 'Booking'} is now "${newStatus}".` });
     } catch (err) {
       toast.error('Could not update status', { description: err.message });
+    }
+  };
+
+  const handleDecline = async (booking) => {
+    if (!window.confirm(`Decline the demo request from ${booking.studentName || booking.parentName || 'this student'}? This is free and cannot be undone.`)) return;
+    try {
+      await updateBookingStatus(booking.id, BOOKING_STATUS.CANCELLED);
+      toast.info('Request declined');
+    } catch (err) {
+      toast.error('Could not decline the request', { description: err.message });
     }
   };
 
@@ -179,59 +206,64 @@ function Dashboard({ uid, phone }) {
           </div>
         </div>
 
-        {/* METRICS & CONNECTION ALLOWANCE CARDS */}
+        {/* UNLOCKS, CREDITS & ENROLMENTS */}
         <div className="metrics-grid">
-          <div className="metric-card highlight-blue">
-            <div className="metric-icon"><FaUserCheck size={20} /></div>
-            <div className="metric-details">
-              <span className="metric-lbl">Total Connections</span>
-              <span className="metric-val">{summary.finalized}</span>
-              <p className="metric-sub">Students who enrolled with you</p>
-            </div>
-          </div>
-
           <div className="metric-card highlight-green">
-            <div className="metric-icon"><FaCircleCheck size={20} /></div>
+            <div className="metric-icon"><FaGift size={20} /></div>
             <div className="metric-details">
-              <span className="metric-lbl">Free Allowance Used</span>
-              <span className="metric-val">{summary.freeUsed} / {FREE_CONNECTIONS} FREE</span>
-              <p className={`metric-sub ${summary.freeRemaining > 0 ? 'success' : ''}`}>
-                {summary.freeRemaining > 0 ? (
-                  <>
-                    <FaGift size={13} />
-                    <span>{summary.freeRemaining} free connection{summary.freeRemaining === 1 ? '' : 's'} remaining</span>
-                  </>
-                ) : (
-                  <span>Both free connections used</span>
-                )}
+              <span className="metric-lbl">Free requests</span>
+              <span className="metric-val">{quote.freeLeft} <small className="metric-val-small">of {FREE_UNLOCKS} left</small></span>
+              <p className={`metric-sub ${quote.freeLeft > 0 ? 'success' : ''}`}>
+                {quote.freeLeft > 0 ? 'Accept your first requests free' : 'Free requests used'}
               </p>
             </div>
           </div>
 
           <div className="metric-card highlight-gold">
-            <div className="metric-icon"><FaCoins size={20} /></div>
+            <div className="metric-icon"><FaWallet size={20} /></div>
             <div className="metric-details">
-              <span className="metric-lbl">Connection Fee Rule</span>
-              <span className="metric-val">₹{summary.feeAmount} <small style={{ fontSize: '0.85rem', color: '#64748B' }}>/ connection</small></span>
-              <p className="metric-sub">Only after your first 2 free. 0% monthly commission.</p>
+              <span className="metric-lbl">Credits</span>
+              <span className="metric-val">{quote.credits}</span>
+              <p className="metric-sub">₹{UNLOCK_PRICE} each · 1 credit = 1 request</p>
+              <a href={buyCreditsUrl(tutor.name)} target="_blank" rel="noopener noreferrer" className="buy-credits-link">
+                <FaWhatsapp size={13} /> Buy credits
+              </a>
+            </div>
+          </div>
+
+          <div className="metric-card highlight-blue">
+            <div className="metric-icon"><FaUserCheck size={20} /></div>
+            <div className="metric-details">
+              <span className="metric-lbl">Students enrolled</span>
+              <span className="metric-val">{enrolled}</span>
+              <p className="metric-sub">0% commission on your tuition fees</p>
             </div>
           </div>
         </div>
 
-        {/* DEMO BOOKINGS & ENQUIRIES PIPELINE */}
+        {/* DEMO REQUESTS */}
         <div className="dashboard-section">
           <div className="section-header-flex">
             <div className="section-title-wrap">
               <div className="section-title-icon">
                 <FaCalendarCheck size={18} />
               </div>
-              <h3>Demo Class Enquiries & Booking Pipeline</h3>
+              <h3>Demo requests</h3>
             </div>
-            <span className="total-badge">{bookings.length} {bookings.length === 1 ? 'Booking' : 'Bookings'}</span>
+            <span className="total-badge">
+              {newRequests > 0 ? `${newRequests} new` : `${bookings.length} ${bookings.length === 1 ? 'request' : 'requests'}`}
+            </span>
           </div>
 
+          <p className="unlock-explainer">
+            <FaLock size={11} /> A parent&apos;s phone number is shown once you accept their request.
+            {quote.freeLeft > 0
+              ? ` Your next ${quote.freeLeft === 1 ? 'request is' : `${quote.freeLeft} requests are`} free.`
+              : ` Each request uses 1 credit (₹${UNLOCK_PRICE}). Declining is always free.`}
+          </p>
+
           {bookingsLoading ? (
-            <LoadingState text="Loading bookings..." />
+            <LoadingState text="Loading requests..." />
           ) : bookings.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#64748B' }}>
               <FaGraduationCap size={36} style={{ color: '#CBD5E1', marginBottom: '0.75rem' }} />
@@ -249,14 +281,16 @@ function Dashboard({ uid, phone }) {
                     <th>Subject & Grade</th>
                     <th>Slot & Mode</th>
                     <th>Status</th>
-                    <th>Action Lifecycle</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {bookings.map((b) => {
-                    const digits = (b.phone || '').replace(/\D/g, '').slice(-10);
+                    const contact = contacts[b.id];
+                    const digits = (contact?.phone || '').replace(/\D/g, '').slice(-10);
+                    const declined = b.status === BOOKING_STATUS.CANCELLED;
                     return (
-                      <tr key={b.id}>
+                      <tr key={b.id} className={!b.unlocked && !declined ? 'row-locked' : ''}>
                         <td>
                           <span className="ref-id-badge">{formatDate(b.createdAt, true) || 'Just now'}</span>
                         </td>
@@ -268,12 +302,18 @@ function Dashboard({ uid, phone }) {
                             <div>
                               <div className="user-name-cell">{b.studentName || b.parentName}</div>
                               {b.parentName && <div className="cell-sub">Parent: {b.parentName}</div>}
-                              {digits && (
-                                <div className="cell-sub" style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-                                  <a href={`tel:+91${digits}`} title="Call"><FaPhone size={11} /> {digits}</a>
-                                  <a href={`https://wa.me/91${digits}`} target="_blank" rel="noopener noreferrer" title="WhatsApp"><FaWhatsapp size={13} /></a>
-                                  <Link to={`/chat?booking=${b.id}`} title="Message"><FaCommentDots size={12} /></Link>
-                                </div>
+                              {b.unlocked ? (
+                                digits ? (
+                                  <div className="contact-links">
+                                    <a href={`tel:+91${digits}`} title="Call"><FaPhone size={11} /> {digits}</a>
+                                    <a href={`https://wa.me/91${digits}`} target="_blank" rel="noopener noreferrer" title="WhatsApp"><FaWhatsapp size={13} /></a>
+                                    <Link to={`/chat?booking=${b.id}`} title="Message"><FaCommentDots size={12} /></Link>
+                                  </div>
+                                ) : (
+                                  <div className="cell-sub">{contact === undefined ? 'Loading contact…' : 'Contact unavailable, please message us'}</div>
+                                )
+                              ) : !declined && (
+                                <div className="contact-hidden"><FaLock size={10} /> Contact hidden</div>
                               )}
                             </div>
                           </div>
@@ -289,12 +329,21 @@ function Dashboard({ uid, phone }) {
                         </td>
                         <td>
                           <span className={`status-pill ${b.status.replace(/\s+/g, '-').toLowerCase()}`}>
-                            {b.status}
+                            {declined && !b.unlocked ? 'Declined' : b.status}
                           </span>
                         </td>
                         <td>
-                          {b.status === BOOKING_STATUS.CANCELLED ? (
-                            <span className="cell-sub">Cancelled</span>
+                          {declined ? (
+                            <span className="cell-sub">—</span>
+                          ) : !b.unlocked ? (
+                            <div className="unlock-actions">
+                              <button type="button" className="btn-accept-request" onClick={() => setToUnlock(b)}>
+                                <FaLockOpen size={12} /> Accept
+                              </button>
+                              <button type="button" className="btn-decline-request" onClick={() => handleDecline(b)}>
+                                Decline
+                              </button>
+                            </div>
                           ) : (
                             <select
                               className="status-select-btn"
@@ -305,7 +354,7 @@ function Dashboard({ uid, phone }) {
                               <option value={BOOKING_STATUS.CONFIRMED}>Confirm Demo Slot</option>
                               <option value={BOOKING_STATUS.COMPLETED}>Mark Demo Completed</option>
                               <option value={BOOKING_STATUS.INTERESTED}>Student Interested</option>
-                              <option value={BOOKING_STATUS.FINALIZED}>Finalize Deal (Enroll)</option>
+                              <option value={BOOKING_STATUS.FINALIZED}>Student Enrolled</option>
                               <option value={BOOKING_STATUS.NOT_CONVERTED}>Not Converted</option>
                               <option value={BOOKING_STATUS.CANCELLED}>Cancel Booking</option>
                             </select>
@@ -320,6 +369,96 @@ function Dashboard({ uid, phone }) {
           )}
         </div>
       </div>
+
+      {toUnlock && (
+        <UnlockDialog
+          booking={toUnlock}
+          quote={quote}
+          uid={uid}
+          tutorName={tutor.name}
+          onClose={() => setToUnlock(null)}
+        />
+      )}
     </div>
   )
+}
+
+// Confirms what accepting a request costs before spending a free unlock or a credit.
+function UnlockDialog({ booking, quote, uid, tutorName, onClose }) {
+  const [busy, setBusy] = useState(false);
+  const who = booking.studentName || booking.parentName || 'this student';
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [busy, onClose]);
+
+  const handleUnlock = async () => {
+    setBusy(true);
+    try {
+      const res = await unlockBooking(uid, booking.id);
+      toast.success('Request accepted', {
+        description: res?.type === 'free'
+          ? `This one was free. You can now call or message ${who}.`
+          : `1 credit used. You can now call or message ${who}.`,
+      });
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof NoCreditsError ? 'No credits left' : 'Could not accept the request', { description: err.message });
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="unlock-overlay" onClick={() => !busy && onClose()}>
+      <div className="unlock-dialog" role="dialog" aria-modal="true" aria-labelledby="unlock-title" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="unlock-close" onClick={onClose} aria-label="Close" disabled={busy}><FaXmark /></button>
+        <div className="unlock-icon"><FaLockOpen size={22} /></div>
+        <h2 id="unlock-title">Accept this request?</h2>
+        <p className="unlock-summary">
+          <strong>{who}</strong> · {booking.subject} ({booking.grade}) · {booking.timeSlot}
+        </p>
+
+        {quote.canUnlock ? (
+          <>
+            <div className={`unlock-cost ${quote.type}`}>
+              {quote.type === 'free' ? (
+                <>
+                  <strong>Free</strong>
+                  <span>This uses 1 of your free requests. {quote.freeLeft - 1 > 0 ? `${quote.freeLeft - 1} more free after this.` : 'It is your last free one.'}</span>
+                </>
+              ) : (
+                <>
+                  <strong>1 credit (₹{UNLOCK_PRICE})</strong>
+                  <span>You will have {quote.credits - 1} credit{quote.credits - 1 === 1 ? '' : 's'} left.</span>
+                </>
+              )}
+            </div>
+            <p className="unlock-note">You will see the parent&apos;s phone number and can call, WhatsApp or message them. If the request turns out to be fake, tell us and we will return the credit.</p>
+            <div className="unlock-buttons">
+              <button type="button" className="btn-decline-request" onClick={onClose} disabled={busy}>Not now</button>
+              <button type="button" className="btn-accept-request" onClick={handleUnlock} disabled={busy}>
+                {busy ? 'Accepting…' : 'Accept & see contact'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="unlock-cost empty">
+              <strong>No credits left</strong>
+              <span>You have used your {FREE_UNLOCKS} free requests. Each new request costs 1 credit (₹{UNLOCK_PRICE}).</span>
+            </div>
+            <p className="unlock-note">Message us on WhatsApp to buy credits. We add them to your account as soon as your payment arrives.</p>
+            <div className="unlock-buttons">
+              <button type="button" className="btn-decline-request" onClick={onClose}>Close</button>
+              <a href={buyCreditsUrl(tutorName)} target="_blank" rel="noopener noreferrer" className="btn-accept-request">
+                <FaWhatsapp size={14} /> Buy credits
+              </a>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
 }

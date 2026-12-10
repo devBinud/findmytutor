@@ -15,6 +15,12 @@ service cloud.firestore {
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     function onlyChanged(keys) { return changed().hasOnly(keys); }
     function isString(v, maxLen) { return v is string && v.size() <= maxLen; }
+    function bookingDoc(id) { return /databases/$(database)/documents/bookings/$(id); }
+    function contactDoc(id) { return /databases/$(database)/documents/bookingContacts/$(id); }
+    function walletDoc(id) { return /databases/$(database)/documents/wallets/$(id); }
+
+    // Every tutor gets this many free contact unlocks. Keep in step with FREE_UNLOCKS in src/lib/db.js.
+    function freeUnlocks() { return 2; }
 
     function bookingStatuses() {
       return ['Demo Requested', 'Demo Confirmed', 'Demo Completed', 'Interested',
@@ -77,24 +83,40 @@ service cloud.firestore {
     }
 
     // --------------------------------------------------------------- bookings
-    // Contains the parent's phone: visible only to that parent, the booked tutor and admins.
+    // A demo request. The parent's phone and email are NOT stored here: they live in
+    // bookingContacts/{bookingId}, which the tutor can read only after unlocking the request
+    // (1 free unlock or 1 credit, see wallets below).
     match /bookings/{bookingId} {
       allow read: if signedIn()
         && (resource.data.parentUid == uid() || resource.data.tutorId == uid() || isAdmin());
 
+      // Created together with its bookingContacts doc, in one batch.
       allow create: if signedIn()
         && request.resource.data.parentUid == uid()
         && request.resource.data.tutorId != uid()
         && request.resource.data.status == 'Demo Requested'
+        && request.resource.data.unlocked == false
+        && !request.resource.data.keys().hasAny(['phone', 'email', 'unlockedAt', 'unlockType'])
         && get(userDoc(uid())).data.role in ['parent', 'student', 'org']
         && get(/databases/$(database)/documents/tutors/$(request.resource.data.tutorId)).data.verificationStatus == 'Verified'
-        && isString(request.resource.data.phone, 20)
-        && isString(request.resource.data.notes, 1000);
+        && isString(request.resource.data.notes, 1000)
+        && existsAfter(contactDoc(bookingId));
 
-      // Tutor moves the booking through its lifecycle.
+      // Tutor unlocks the request: in the same batch their wallet records this booking as
+      // the one just unlocked and spends one free unlock or one credit (checked on the wallet).
+      allow update: if signedIn() && resource.data.tutorId == uid()
+        && onlyChanged(['unlocked', 'unlockedAt', 'unlockType', 'updatedAt'])
+        && resource.data.get('unlocked', false) == false
+        && request.resource.data.unlocked == true
+        && request.resource.data.unlockType in ['free', 'credit']
+        && getAfter(walletDoc(uid())).data.lastUnlockedBooking == bookingId
+        && getAfter(walletDoc(uid())).data.unlocks == get(walletDoc(uid())).data.unlocks + 1;
+
+      // Tutor moves an unlocked booking through its lifecycle. Declining (Cancelled) is free.
       allow update: if signedIn() && resource.data.tutorId == uid()
         && onlyChanged(['status', 'updatedAt'])
-        && request.resource.data.status in bookingStatuses();
+        && request.resource.data.status in bookingStatuses()
+        && (resource.data.get('unlocked', false) == true || request.resource.data.status == 'Cancelled');
 
       // Parent can cancel before the demo happens.
       allow update: if signedIn() && resource.data.parentUid == uid()
@@ -103,6 +125,74 @@ service cloud.firestore {
         && resource.data.status in ['Demo Requested', 'Demo Confirmed'];
 
       allow update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------- booking contacts
+    // The parent's phone and email for one booking (doc id == booking id).
+    // Readable by that parent, admins, and the tutor only once the booking is unlocked.
+    match /bookingContacts/{bookingId} {
+      allow read: if signedIn() && (
+        resource.data.parentUid == uid()
+        || isAdmin()
+        || (resource.data.tutorId == uid() && get(bookingDoc(bookingId)).data.get('unlocked', false) == true)
+      );
+
+      allow create: if signedIn()
+        && request.resource.data.parentUid == uid()
+        && getAfter(bookingDoc(bookingId)).data.parentUid == uid()
+        && request.resource.data.tutorId == getAfter(bookingDoc(bookingId)).data.tutorId
+        && request.resource.data.keys().hasOnly(['parentUid', 'tutorId', 'phone', 'email', 'createdAt'])
+        && isString(request.resource.data.phone, 20)
+        && request.resource.data.phone.size() >= 10
+        && isString(request.resource.data.email, 200);
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------------ wallets
+    // A tutor's unlock allowance: free unlocks used, credits left, total unlocks.
+    // Only admins add credits. The tutor can only spend: one free unlock while they still
+    // have one, otherwise one credit, and always together with unlocking a booking.
+    match /wallets/{tutorId} {
+      allow read: if signedIn() && (uid() == tutorId || isAdmin());
+
+      allow create: if signedIn() && uid() == tutorId
+        && get(userDoc(uid())).data.role == 'tutor'
+        && request.resource.data.keys().hasOnly(['credits', 'freeUsed', 'unlocks', 'createdAt', 'updatedAt'])
+        && request.resource.data.credits == 0
+        && request.resource.data.freeUsed == 0
+        && request.resource.data.unlocks == 0;
+
+      allow update: if signedIn() && uid() == tutorId
+        && onlyChanged(['credits', 'freeUsed', 'unlocks', 'lastUnlockedBooking', 'updatedAt'])
+        && request.resource.data.unlocks == resource.data.unlocks + 1
+        && (
+          // a free unlock
+          (resource.data.freeUsed < freeUnlocks()
+            && request.resource.data.freeUsed == resource.data.freeUsed + 1
+            && request.resource.data.credits == resource.data.credits)
+          // or one credit, once the free unlocks are used up
+          || (resource.data.freeUsed >= freeUnlocks()
+            && resource.data.credits >= 1
+            && request.resource.data.freeUsed == resource.data.freeUsed
+            && request.resource.data.credits == resource.data.credits - 1)
+        )
+        && get(bookingDoc(request.resource.data.lastUnlockedBooking)).data.tutorId == uid()
+        && get(bookingDoc(request.resource.data.lastUnlockedBooking)).data.get('unlocked', false) == false
+        && getAfter(bookingDoc(request.resource.data.lastUnlockedBooking)).data.unlocked == true;
+
+      // Admins add or correct credits (e.g. after a UPI payment, or a refund for a fake request).
+      allow create, update: if isAdmin()
+        && request.resource.data.credits is int
+        && request.resource.data.credits >= 0;
+    }
+
+    // ----------------------------------------------------------- credit top-ups
+    // A record of every credit change an admin makes, for the tutor's history and accounts.
+    match /creditTopups/{topupId} {
+      allow read: if signedIn() && (resource.data.tutorId == uid() || isAdmin());
+      allow create: if isAdmin();
+      allow update, delete: if false;
     }
 
     // ---------------------------------------------------------------- reviews
@@ -154,10 +244,11 @@ service cloud.firestore {
         && (
           // a parent/student starts a thread with a tutor
           request.resource.data.parentUid == uid()
-          // or a tutor starts one with a parent who booked them
+          // or a tutor starts one with a parent whose request they have unlocked
           || (request.resource.data.tutorId == uid()
               && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.parentUid == request.resource.data.parentUid
-              && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tutorId == uid())
+              && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.tutorId == uid()
+              && get(/databases/$(database)/documents/bookings/$(request.resource.data.bookingId)).data.get('unlocked', false) == true)
         );
 
       allow update: if isParticipant()

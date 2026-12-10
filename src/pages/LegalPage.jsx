@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useSeo } from '../lib/seo'
-import { FREE_CONNECTIONS, CONNECTION_FEE } from '../lib/db'
+import { FREE_UNLOCKS, UNLOCK_PRICE } from '../lib/db'
 
-const LAST_UPDATED = '8 December 2026'
+const LAST_UPDATED = '10 December 2026'
 const WHATSAPP = '+91 97063 93924'
 const WHATSAPP_LINK = 'https://wa.me/919706393924'
 
@@ -28,7 +28,7 @@ const DOCS = {
           ['Account details', 'your name, email address, phone number, account type (parent, student, tutor or organisation), how you signed in (Google or email), and when you joined and last logged in. If you sign in with Google, we also receive your Google profile name and photo.'],
           ['Tutor profiles', 'photo, professional title, subjects, classes, qualifications, experience, city or area, fees, teaching mode, available time slots, a short bio, and any details you share with us for verification.'],
           ['Demo bookings and requirements', 'the student\'s name and class, subject, preferred date and time, phone number, area, budget and any notes you add.'],
-          ['Messages', 'chats between parents or students and tutors on the platform.'],
+          ['Messages', 'chats between parents or students and tutors on the platform. Phone numbers, email addresses and WhatsApp links typed into messages or booking notes are hidden automatically.'],
           ['Reviews', 'your rating and comment about a tutor after a demo class.'],
           ['Usage information', 'pages visited, device and browser type, approximate location (city level) and similar technical data, collected through Google Analytics. See our Cookie Policy for details.'],
         ],
@@ -40,7 +40,7 @@ const DOCS = {
           'To show tutor profiles and help you find and contact the right tutor.',
           'To send demo booking requests and requirements to the right tutors and let you track their status.',
           'To verify tutors before their profiles are shown to parents.',
-          'To track successful connections and the tutor connection fee.',
+          'To let tutors accept demo requests, and to manage tutor credits and payments.',
           'To answer support questions and keep the platform safe, including preventing fake profiles, fraud and misuse.',
           'To understand how the website is used so we can improve it.',
         ],
@@ -50,7 +50,7 @@ const DOCS = {
         heading: 'Who can see your information',
         list: [
           ['Public', 'verified tutor profiles (except the tutor\'s phone number and email) and reviews. Reviews show only the reviewer\'s first name and last initial.'],
-          ['The tutor you book', 'when you request a demo or message a tutor, that tutor can see the details in your request, including your name and phone number, so they can contact you.'],
+          ['The tutor you book', 'when you request a demo, that tutor sees your request (names, class, subject, preferred time and notes). Your phone number and email are shared with that tutor only when they accept your request, so they can contact you.'],
           ['Tutors\' contact details', 'a tutor\'s phone number and email are not shown to parents or the public. Parents and students reach tutors through demo bookings and in-app messages, and tutors choose what to share after that.'],
           ['FindMyTutor admins', 'our team can see account, booking and requirement records to verify tutors, help with support and keep the platform safe.'],
           ['Authorities', 'if the law requires it, or to protect the safety of our users.'],
@@ -161,7 +161,7 @@ const DOCS = {
 
   '/terms': {
     title: 'Terms & Conditions',
-    seoDescription: 'The terms for using FindMyTutor as a parent, student or tutor: free demo classes, tutor verification, connection fees, conduct and liability.',
+    seoDescription: 'The terms for using FindMyTutor as a parent, student or tutor: free demo classes, tutor verification, tutor credits, conduct and liability.',
     intro: 'These terms apply to everyone who uses FindMyTutor, whether you are a parent, a student, a tutor or an organisation. By creating an account or using the website, you agree to them.',
     sections: [
       {
@@ -192,9 +192,10 @@ const DOCS = {
         heading: 'For tutors',
         list: [
           'Your profile must be truthful, including your qualifications, experience and fees. Your profile is shown to parents only after our team verifies it.',
-          `Your first ${FREE_CONNECTIONS} successful connections are free. After that, a flat fee of ₹${CONNECTION_FEE} applies for each successful connection (when a demo turns into regular classes). We do not take any commission from your tuition fees.`,
+          `Joining FindMyTutor and listing your profile are free. You pay only when you accept a demo request and see the parent's or student's contact details. Your first ${FREE_UNLOCKS} accepted requests are free; after that, each one uses 1 credit (₹${UNLOCK_PRICE}). Declining a request is always free. We do not take any commission from your tuition fees.`,
+          'You buy credits from FindMyTutor. If a request you accepted turns out to be fake or a duplicate, tell us and we will return the credit.',
           'Respond to demo requests promptly and update their status honestly in your dashboard.',
-          'We will give notice on the website before we change the connection fee.',
+          'We will give notice on the website before we change the price of credits.',
         ],
       },
       {
@@ -210,7 +211,8 @@ const DOCS = {
           'create fake profiles or reviews, or pretend to be someone else;',
           'harass, threaten or discriminate against anyone, or behave inappropriately with a student;',
           'use other users\' contact details for spam, marketing or any purpose other than tutoring;',
-          'post unlawful, offensive or misleading content; or',
+          'post unlawful, offensive or misleading content;',
+          'use messages or booking notes to swap contact details in order to avoid accepting requests on FindMyTutor; or',
           'try to break, overload or get unauthorised access to the website or its data.',
         ],
       },

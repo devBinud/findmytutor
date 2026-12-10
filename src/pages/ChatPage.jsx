@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
-import { FaPaperPlane, FaCommentDots } from 'react-icons/fa6'
+import { FaPaperPlane, FaRegComments, FaArrowLeft } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -94,6 +94,20 @@ function Chat({ user, profile }) {
   const other = activeConv ? otherParty(activeConv) : null;
   const viewerIsTutor = activeConv?.tutorId === user.uid;
 
+  const isLearner = LEARNER_ROLES.includes(profile.role);
+  const emptyState = (
+    <div className="chat-empty">
+      <span className="chat-empty-icon"><FaRegComments size={26} /></span>
+      <h3>No messages yet</h3>
+      <p>
+        {isLearner
+          ? 'Find a tutor you like and tap "Message Tutor" on their profile to start a conversation.'
+          : 'When a parent or student messages you, the conversation will appear here.'}
+      </p>
+      {isLearner && <Link to="/tutors" className="btn-primary">Find a tutor</Link>}
+    </div>
+  );
+
   const handleSendMessage = async (e) => {
     e.preventDefault();
     if (!messageText.trim() || !activeConv || sending) return;
@@ -110,23 +124,24 @@ function Chat({ user, profile }) {
 
   return (
     <div className="fmt-chat-page">
-      <div className="fmt-container-inner chat-layout-card">
+      {/* On phones the list and the open thread are shown one at a time. */}
+      <div className={`fmt-container-inner chat-layout-card ${activeConvId ? 'show-thread' : ''}`}>
         <aside className="chat-sidebar">
           <div className="chat-sidebar-header">
-            <h3><FaCommentDots style={{ marginRight: '6px', color: '#044E3B' }} /> Messages</h3>
+            <h3>Messages</h3>
+            {conversations.length > 0 && <span className="chat-count">{conversations.length}</span>}
           </div>
 
           <div className="conv-list">
             {convLoading ? (
               <LoadingState text="Loading..." />
             ) : conversations.length === 0 ? (
-              <p style={{ padding: '1rem', color: '#64748B', fontSize: '0.9rem' }}>
-                No conversations yet. {LEARNER_ROLES.includes(profile.role) && <>Open a tutor&apos;s profile and tap <strong>Message Tutor</strong>.</>}
-              </p>
+              emptyState
             ) : conversations.map((conv) => {
               const person = otherParty(conv);
               return (
-                <div
+                <button
+                  type="button"
                   key={conv.id}
                   className={`conv-item ${conv.id === currentConvId ? 'selected' : ''}`}
                   onClick={() => setActiveConvId(conv.id)}
@@ -139,7 +154,7 @@ function Chat({ user, profile }) {
                     </div>
                     <p className="last-msg-preview">{conv.lastMessage || 'No messages yet'}</p>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -150,6 +165,9 @@ function Chat({ user, profile }) {
             <>
               <div className="chat-header-bar">
                 <div className="chat-user-details">
+                  <button type="button" className="chat-back-btn" onClick={() => setActiveConvId(null)} aria-label="Back to conversations">
+                    <FaArrowLeft size={15} />
+                  </button>
                   <Avatar src={other.photo} name={other.name} className="chat-header-avatar" />
                   <div>
                     <h3 className="chat-tutor-name">{other.name}</h3>
@@ -186,6 +204,7 @@ function Chat({ user, profile }) {
                 <div ref={messagesEndRef} />
               </div>
 
+              <p className="chat-privacy-note">Phone numbers and emails are hidden in messages. {viewerIsTutor ? 'You get the parent’s number when you accept their demo request.' : 'Your number is shared with the tutor when they accept your demo request.'}</p>
               <form onSubmit={handleSendMessage} className="chat-input-bar">
                 <input
                   type="text"
@@ -194,17 +213,13 @@ function Chat({ user, profile }) {
                   maxLength={2000}
                   onChange={(e) => setMessageText(e.target.value)}
                 />
-                <button type="submit" className="btn-send" disabled={sending}>
-                  <FaPaperPlane /> Send
+                <button type="submit" className="btn-send" disabled={sending} aria-label="Send message">
+                  <FaPaperPlane /> <span className="btn-send-label">Send</span>
                 </button>
               </form>
             </>
           ) : (
-            <div className="empty-chat-state">
-              <FaCommentDots size={48} color="#94A3B8" />
-              <h3>Select a Conversation</h3>
-              <p>Pick a conversation from the left panel.</p>
-            </div>
+            emptyState
           )}
         </main>
       </div>

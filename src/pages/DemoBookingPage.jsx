@@ -240,7 +240,7 @@ function BookingForm({ tutor, user, profile }) {
 
                 <p className="tutor-sidebar-note">
                   No payment required. Free {tutor.demoDuration || '45-minute'} demo with zero obligation to continue.
-                  Your phone number is shared only with {tutor.name}, to arrange this demo.
+                  Your phone number is shared only with {tutor.name}, and only once they accept your request.
                 </p>
               </div>
             </div>
