@@ -7,9 +7,10 @@ import {
   FaRegMessage,
   FaGraduationCap,
   FaAward,
-  FaClock,
   FaLanguage,
-  FaArrowLeft
+  FaArrowLeft,
+  FaArrowRight,
+  FaCalendarCheck
 } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
@@ -28,6 +29,26 @@ function publicName(name) {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return 'Parent';
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0)}.` : parts[0];
+}
+
+// Slot tiles: 'Today' / 'Tomorrow' / 'Wed, 16 Dec' on top, '5:00 PM' below.
+function slotDayLabel(date) {
+  const today = new Date();
+  const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((startOf(date) - startOf(today)) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  return date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function slotTimeLabel(date) {
+  return date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+}
+
+const MODE_LABELS = { Online: 'Online', Offline: 'In person', Both: 'Online or in person' };
+
+function demoFacts(tutor) {
+  return [`${demoMinutes(tutor)} min`, MODE_LABELS[tutor.teachingMode], 'No payment'].filter(Boolean).join(' · ');
 }
 
 export default function TutorProfilePage() {
@@ -306,46 +327,62 @@ export default function TutorProfilePage() {
           {canBook && (
             <aside className="profile-right-col">
               <div className="availability-card">
-                <h3><FaClock style={{ marginRight: '6px', color: '#044E3B' }} /> Demo Availability</h3>
-                {hoursSummary.length > 0 ? (
-                  <ul className="hours-summary">
-                    {hoursSummary.map((g) => (
-                      <li key={g.days}><span className="hours-days">{g.days}</span><span className="hours-range">{g.range}</span></li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="avail-sub">No weekly hours set yet. You can suggest a time that suits you.</p>
-                )}
+                <div className="avail-head">
+                  <span className="avail-head-icon" aria-hidden="true"><FaCalendarCheck /></span>
+                  <div>
+                    <h3>Book a free demo</h3>
+                    <p>{demoFacts(tutor)}</p>
+                  </div>
+                </div>
 
                 {nextSlots.length > 0 && (
-                  <>
-                    <p className="avail-sub">Next open times · {demoMinutes(tutor)} min demo</p>
-                    <div className="slots-grid">
+                  <section className="avail-block" aria-label="Next open demo times">
+                    <h4 className="avail-label">Next open times</h4>
+                    <div className="avail-slot-grid">
                       {nextSlots.map((slot) => (
                         <button
                           key={slot.key}
-                          className="slot-pill-btn"
+                          type="button"
+                          className="avail-slot"
+                          aria-label={`Book demo on ${formatSlot(slot.start)}`}
                           onClick={() => navigate(`/book-demo/${tutor.id}?slot=${slot.key}`)}
                         >
-                          {formatSlot(slot.start)}
+                          <span className="avail-slot-day">{slotDayLabel(slot.start)}</span>
+                          <span className="avail-slot-time">{slotTimeLabel(slot.start)}</span>
                         </button>
                       ))}
                     </div>
-                  </>
+                  </section>
                 )}
 
-                <div className="demo-perks-box">
-                  <h4>Why Book a Demo Class?</h4>
-                  <ul>
-                    <li><span className="perk-check">✓</span>Free with zero obligation</li>
-                    <li><span className="perk-check">✓</span>Test teaching style & communication</li>
-                    <li><span className="perk-check">✓</span>Ask about doubt-solving methods</li>
-                  </ul>
-                </div>
+                <section className="avail-block" aria-label="Weekly hours">
+                  <h4 className="avail-label">Weekly hours</h4>
+                  {hoursSummary.length > 0 ? (
+                    <ul className="avail-hours">
+                      {hoursSummary.map((g) => (
+                        <li key={g.days}>
+                          <span className="avail-hours-days">{g.days}</span>
+                          <span className="avail-hours-range">{g.range}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="avail-empty">No weekly hours set yet. You can suggest a time that suits you.</p>
+                  )}
+                </section>
 
-                <Link to={`/book-demo/${tutor.id}`} className="btn-primary btn-full mt-3">
-                  Proceed to Book Demo
+                <ul className="avail-perks">
+                  <li><FaCircleCheck aria-hidden="true" /> Free, with zero obligation to continue</li>
+                  <li><FaCircleCheck aria-hidden="true" /> See their teaching style first-hand</li>
+                  <li><FaCircleCheck aria-hidden="true" /> Ask how they handle doubts and exams</li>
+                </ul>
+
+                <Link to={`/book-demo/${tutor.id}`} className="btn-primary avail-cta">
+                  Book a Free Demo <FaArrowRight aria-hidden="true" />
                 </Link>
+                {nextSlots.length > 0 && (
+                  <p className="avail-foot">Or pick a time above to jump straight to it.</p>
+                )}
               </div>
             </aside>
           )}
