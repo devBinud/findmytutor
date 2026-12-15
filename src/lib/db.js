@@ -6,6 +6,8 @@
 //   bookings/{id}                   demo bookings: parent <-> tutor (no phone/email here)
 //   bookingContacts/{bookingId}     the parent's phone + email for a booking; the tutor can read
 //                                   it only after unlocking the booking
+//   slotHolds/{tutorUid_slotKey}    public "this demo time is taken" marker (no personal data);
+//                                   its id makes a second booking of the same time impossible
 //   wallets/{tutorUid}              a tutor's unlocks: free unlocks used, credits left
 //   creditTopups/{id}               every credit change an admin makes (payments, refunds)
 //   reviews/{bookingId}             one review per booking, only after a demo took place
@@ -184,7 +186,7 @@ export function subscribeAllUsers(onData, onError) {
 export const TUTOR_EDITABLE_FIELDS = [
   'name', 'title', 'photo', 'location', 'experience', 'classes', 'subjects', 'qualifications',
   'achievements', 'bio', 'teachingMode', 'hourlyPrice', 'monthlyPrice', 'freeDemo', 'demoDuration',
-  'availableSlots', 'languages',
+  'availableSlots', 'weeklyHours', 'languages',
 ];
 
 // New tutors always start as Pending: the Verified badge is only given by an admin after checks.
@@ -259,13 +261,44 @@ export async function setTutorVerification(tutorId, status) {
 
 // ------------------------------------------------------------------ bookings
 
+export class SlotTakenError extends Error {
+  constructor() {
+    super('Someone just booked this time. Please pick another one.');
+    this.name = 'SlotTakenError';
+  }
+}
+
+export const slotHoldId = (tutorId, key) => `${tutorId}_${key}`;
+
+// Taken demo times for one tutor (public; holds carry no personal details).
+export function subscribeTutorSlotHolds(tutorId, onData, onError) {
+  const q = query(collection(db, 'slotHolds'), where('tutorId', '==', tutorId));
+  return onSnapshot(q, (snap) => onData(snap.docs.map(withId)), onError);
+}
+
 // The booking (visible to the tutor straight away) and the parent's contact details (visible
-// to the tutor only after they unlock it) are written together.
-export async function createBooking({ phone, email, notes, ...data }) {
+// to the tutor only after they unlock it) are written together. A time picked from the
+// tutor's hours (slotKey + slotStart) is held in the same batch; a time the student suggests
+// (customTime) is not held, because the tutor has not offered it.
+export async function createBooking({ phone, email, notes, durationMins, ...data }) {
   const bookingRef = doc(collection(db, 'bookings'));
   const batch = writeBatch(db);
+  const holdId = data.slotKey && !data.customTime ? slotHoldId(data.tutorId, data.slotKey) : null;
+  if (holdId) {
+    const existing = await getDoc(doc(db, 'slotHolds', holdId));
+    if (existing.exists()) throw new SlotTakenError();
+    batch.set(doc(db, 'slotHolds', holdId), {
+      tutorId: data.tutorId,
+      slotKey: data.slotKey,
+      start: data.slotStart,
+      durationMins,
+      bookingId: bookingRef.id,
+      createdAt: serverTimestamp(),
+    });
+  }
   batch.set(bookingRef, {
     ...data,
+    ...(holdId ? { slotHoldId: holdId } : {}),
     notes: maskContactInfo(notes || ''),
     status: BOOKING_STATUS.REQUESTED,
     unlocked: false,
@@ -279,7 +312,15 @@ export async function createBooking({ phone, email, notes, ...data }) {
     email: (email || '').trim(),
     createdAt: serverTimestamp(),
   });
-  await batch.commit();
+  try {
+    await batch.commit();
+  } catch (err) {
+    // The hold already exists: another student booked this time a moment ago.
+    if (holdId && err.code === 'permission-denied' && (await getDoc(doc(db, 'slotHolds', holdId))).exists()) {
+      throw new SlotTakenError();
+    }
+    throw err;
+  }
   return bookingRef.id;
 }
 
@@ -312,8 +353,15 @@ export function subscribeAllBookings(onData, onError) {
   return onSnapshot(collection(db, 'bookings'), (snap) => onData(snap.docs.map(withId).sort(byNewest)), onError);
 }
 
-export async function updateBookingStatus(bookingId, status) {
-  await updateDoc(doc(db, 'bookings', bookingId), { status, updatedAt: serverTimestamp() });
+// Takes the booking itself, so a cancelled booking can free its held demo time in the same batch.
+export async function updateBookingStatus(booking, status) {
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'bookings', booking.id), { status, updatedAt: serverTimestamp() });
+  if (status === BOOKING_STATUS.CANCELLED && booking.slotHoldId) {
+    const holdRef = doc(db, 'slotHolds', booking.slotHoldId);
+    if ((await getDoc(holdRef)).exists()) batch.delete(holdRef);
+  }
+  await batch.commit();
 }
 
 // ------------------------------------------------------------------- wallets

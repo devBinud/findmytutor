@@ -35,7 +35,7 @@ function Bookings({ uid, name }) {
   const cancelBooking = async (b) => {
     if (!window.confirm(`Cancel your demo request with ${b.tutorName}?`)) return;
     try {
-      await updateBookingStatus(b.id, BOOKING_STATUS.CANCELLED);
+      await updateBookingStatus(b, BOOKING_STATUS.CANCELLED);
       toast.success('Booking cancelled');
     } catch (err) {
       toast.error('Could not cancel', { description: err.message });

@@ -13,7 +13,8 @@ import {
 } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
-import { useTutor } from '../lib/hooks'
+import { useTutor, useSlotHolds } from '../lib/hooks'
+import { openSlotsByDay, getWeeklyHours, summarizeHours, formatSlot, demoMinutes } from '../lib/schedule'
 import {
   subscribeTutorReviews, getParentBookingsForTutor, submitReview, tutorRating, formatDate,
   REVIEWABLE_STATUSES, VERIFICATION,
@@ -59,6 +60,14 @@ export default function TutorProfilePage() {
   const reviewableBooking = user ? myBookings.find(
     (b) => b.tutorId === id && b.parentUid === user.uid && REVIEWABLE_STATUSES.includes(b.status) && !reviewedIds.has(b.id)
   ) : null;
+
+  // Demo availability: the tutor's weekly hours and their next open demo times.
+  const { holds } = useSlotHolds(id);
+  const hoursSummary = useMemo(() => (tutor ? summarizeHours(getWeeklyHours(tutor)) : []), [tutor]);
+  const nextSlots = useMemo(
+    () => (tutor ? openSlotsByDay(tutor, holds).flatMap((d) => d.slots).slice(0, 4) : []),
+    [tutor, holds]
+  );
 
   const seoVerified = tutor?.verificationStatus === VERIFICATION.VERIFIED;
   const seoSubjects = (tutor?.subjects || []).slice(0, 4).join(', ');
@@ -298,25 +307,39 @@ export default function TutorProfilePage() {
             <aside className="profile-right-col">
               <div className="availability-card">
                 <h3><FaClock style={{ marginRight: '6px', color: '#044E3B' }} /> Demo Availability</h3>
-                <p className="avail-sub">Select an available slot to request your demo class:</p>
-                <div className="slots-grid">
-                  {(tutor.availableSlots || []).map((slot, i) => (
-                    <button
-                      key={i}
-                      className="slot-pill-btn"
-                      onClick={() => navigate(`/book-demo/${tutor.id}?slot=${encodeURIComponent(slot)}`)}
-                    >
-                      {slot}
-                    </button>
-                  ))}
-                </div>
+                {hoursSummary.length > 0 ? (
+                  <ul className="hours-summary">
+                    {hoursSummary.map((g) => (
+                      <li key={g.days}><span className="hours-days">{g.days}</span><span className="hours-range">{g.range}</span></li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="avail-sub">No weekly hours set yet. You can suggest a time that suits you.</p>
+                )}
+
+                {nextSlots.length > 0 && (
+                  <>
+                    <p className="avail-sub">Next open times · {demoMinutes(tutor)} min demo</p>
+                    <div className="slots-grid">
+                      {nextSlots.map((slot) => (
+                        <button
+                          key={slot.key}
+                          className="slot-pill-btn"
+                          onClick={() => navigate(`/book-demo/${tutor.id}?slot=${slot.key}`)}
+                        >
+                          {formatSlot(slot.start)}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
 
                 <div className="demo-perks-box">
                   <h4>Why Book a Demo Class?</h4>
                   <ul>
-                    <li>✓ Free with zero obligation</li>
-                    <li>✓ Test teaching style & communication</li>
-                    <li>✓ Ask about doubt-solving methods</li>
+                    <li><span className="perk-check">✓</span>Free with zero obligation</li>
+                    <li><span className="perk-check">✓</span>Test teaching style & communication</li>
+                    <li><span className="perk-check">✓</span>Ask about doubt-solving methods</li>
                   </ul>
                 </div>
 

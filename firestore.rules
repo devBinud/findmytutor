@@ -64,8 +64,8 @@ service cloud.firestore {
       allow update: if signedIn() && uid() == tutorId
         && onlyChanged(['name', 'title', 'photo', 'location', 'experience', 'classes', 'subjects',
                         'qualifications', 'achievements', 'bio', 'teachingMode', 'hourlyPrice',
-                        'monthlyPrice', 'freeDemo', 'demoDuration', 'availableSlots', 'languages',
-                        'updatedAt'])
+                        'monthlyPrice', 'freeDemo', 'demoDuration', 'availableSlots', 'weeklyHours',
+                        'languages', 'updatedAt'])
         && isString(request.resource.data.bio, 1500);
 
       // A parent adds their review's rating to the aggregate, in the same batch as the review.
@@ -147,6 +147,31 @@ service cloud.firestore {
         && isString(request.resource.data.email, 200);
 
       allow update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------- slot holds
+    // "This tutor's demo time is taken" (doc id == tutorId_slotKey), so booking pages can hide
+    // taken times. Public, and holds nothing personal. Created with its booking in one batch;
+    // because the id is fixed, a second booking of the same time cannot create it again.
+    // Removed when that booking is cancelled, which frees the time.
+    match /slotHolds/{holdId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && holdId == request.resource.data.tutorId + '_' + request.resource.data.slotKey
+        && request.resource.data.keys().hasOnly(['tutorId', 'slotKey', 'start', 'durationMins', 'bookingId', 'createdAt'])
+        && request.resource.data.start is timestamp
+        && request.resource.data.start > request.time
+        && request.resource.data.durationMins is int
+        && getAfter(bookingDoc(request.resource.data.bookingId)).data.parentUid == uid()
+        && getAfter(bookingDoc(request.resource.data.bookingId)).data.tutorId == request.resource.data.tutorId
+        && getAfter(bookingDoc(request.resource.data.bookingId)).data.slotHoldId == holdId;
+
+      allow delete: if signedIn()
+        && (resource.data.tutorId == uid() || get(bookingDoc(resource.data.bookingId)).data.parentUid == uid())
+        && getAfter(bookingDoc(resource.data.bookingId)).data.status == 'Cancelled';
+
+      allow delete: if isAdmin();
     }
 
     // ------------------------------------------------------------------ wallets

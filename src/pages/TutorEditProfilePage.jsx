@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext'
 import { useTutor } from '../lib/hooks'
 import { updateTutorProfile, VERIFICATION } from '../lib/db'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
+import WeeklyHoursEditor from '../components/WeeklyHoursEditor'
+import { getWeeklyHours, cleanWeeklyHours, isValidRange } from '../lib/schedule'
 import './TutorDashboard.css'
 import { useSeo } from '../lib/seo'
 
@@ -45,14 +47,18 @@ function EditProfileForm({ uid, tutor }) {
     subjects: (tutor.subjects || []).join(', '),
     classes: (tutor.classes || []).join(', '),
     qualifications: (tutor.qualifications || []).join(', '),
-    availableSlots: (tutor.availableSlots || []).join(', '),
   }));
+  const [weeklyHours, setWeeklyHours] = useState(() => getWeeklyHours(tutor));
 
   const setField = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const isVerified = tutor.verificationStatus === VERIFICATION.VERIFIED;
 
   const handleSave = async (e) => {
     e.preventDefault();
+    if (!weeklyHours.every(isValidRange)) {
+      toast.error('Check your teaching hours', { description: 'Each end time must be after its start time.' });
+      return;
+    }
     setSaving(true);
     try {
       await updateTutorProfile(uid, {
@@ -65,7 +71,8 @@ function EditProfileForm({ uid, tutor }) {
         subjects: splitList(form.subjects),
         classes: splitList(form.classes),
         qualifications: splitList(form.qualifications),
-        availableSlots: splitList(form.availableSlots),
+        weeklyHours: cleanWeeklyHours(weeklyHours),
+        availableSlots: [], // replaced by weeklyHours
       });
       toast.success('Profile updated', {
         description: isVerified
@@ -130,8 +137,9 @@ function EditProfileForm({ uid, tutor }) {
               <input id="ep-quals" type="text" value={form.qualifications} onChange={setField('qualifications')} placeholder="e.g. B.Sc Mathematics, B.Ed" />
             </div>
             <div className="form-group full-width">
-              <label htmlFor="ep-slots">Demo slots (comma separated)</label>
-              <input id="ep-slots" type="text" value={form.availableSlots} onChange={setField('availableSlots')} placeholder="e.g. Mon 5:00 PM, Wed 6:00 PM, Sat 10:00 AM" />
+              <label>Weekly teaching hours</label>
+              <p className="wh-help">Students pick a demo time from these hours, over the next two weeks. You still accept each request before it is confirmed.</p>
+              <WeeklyHoursEditor value={weeklyHours} onChange={setWeeklyHours} />
             </div>
             <div className="form-group full-width">
               <label htmlFor="ep-bio">Bio & teaching philosophy</label>

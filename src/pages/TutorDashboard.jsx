@@ -147,7 +147,7 @@ function Dashboard({ uid, phone }) {
 
   const handleUpdateStatus = async (booking, newStatus) => {
     try {
-      await updateBookingStatus(booking.id, newStatus);
+      await updateBookingStatus(booking, newStatus);
       toast.info('Status updated', { description: `${booking.studentName || 'Booking'} is now "${newStatus}".` });
     } catch (err) {
       toast.error('Could not update status', { description: err.message });
@@ -157,7 +157,7 @@ function Dashboard({ uid, phone }) {
   const handleDecline = async (booking) => {
     if (!window.confirm(`Decline the demo request from ${booking.studentName || booking.parentName || 'this student'}? This is free and cannot be undone.`)) return;
     try {
-      await updateBookingStatus(booking.id, BOOKING_STATUS.CANCELLED);
+      await updateBookingStatus(booking, BOOKING_STATUS.CANCELLED);
       toast.info('Request declined');
     } catch (err) {
       toast.error('Could not decline the request', { description: err.message });
@@ -205,6 +205,17 @@ function Dashboard({ uid, phone }) {
             </div>
           </div>
         </div>
+
+        {/* Older profiles still use fixed demo slots: ask the tutor to set real weekly hours. */}
+        {!Array.isArray(tutor.weeklyHours) && (
+          <div className="hours-nudge">
+            <div>
+              <strong>Set your weekly teaching hours</strong>
+              <p>Students now pick a demo date and time from your hours. Until you set them, they see the old fixed slots on your profile.</p>
+            </div>
+            <Link to="/tutor/edit-profile" className="btn-edit-profile-action primary">Set hours</Link>
+          </div>
+        )}
 
         {/* UNLOCKS, CREDITS & ENROLMENTS */}
         <div className="metrics-grid">

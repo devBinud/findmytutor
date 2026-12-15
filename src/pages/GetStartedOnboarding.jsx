@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 import { useAuth, homeForRole } from '../context/AuthContext'
 import { registerTutor, saveUserProfile, LEARNER_ROLES, ROLES } from '../lib/db'
 import { SUBJECT_CATEGORIES } from '../lib/subjects'
+import WeeklyHoursEditor from '../components/WeeklyHoursEditor'
+import { cleanWeeklyHours, isValidRange } from '../lib/schedule'
 import './GetStartedOnboarding.css'
 import { useSeo } from '../lib/seo'
 
@@ -43,7 +45,7 @@ export default function GetStartedOnboarding() {
 }
 
 // Step 1: "Who are you?" (parents/students are done after this).
-// Steps 2-5: tutor registration, which builds the public tutor profile.
+// Steps 2-6: tutor registration, which builds the public tutor profile.
 function OnboardingFlow({ user, next, startAsTutor }) {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
@@ -64,11 +66,13 @@ function OnboardingFlow({ user, next, startAsTutor }) {
     tutorMode: 'Both',
     tutorLocation: 'Guwahati, Assam',
     tutorHourlyPrice: '500',
-    tutorBio: ''
+    tutorBio: '',
+    // Mon-Fri 4-7 PM to start with; the tutor adjusts it on the last step.
+    tutorWeeklyHours: [1, 2, 3, 4, 5].map((day) => ({ day, start: '16:00', end: '19:00' })),
   });
 
   const isTutor = formData.userType === ROLES.TUTOR;
-  const totalSteps = 5;
+  const totalSteps = 6;
   const firstStep = startAsTutor ? 2 : 1;
 
   // Parents, students and schools: save the role and carry on to where they were going.
@@ -105,6 +109,17 @@ function OnboardingFlow({ user, next, startAsTutor }) {
 
   const handleCustomNext = (e) => {
     if (e) e.preventDefault();
+    if (step === totalSteps) {
+      const hours = formData.tutorWeeklyHours;
+      if (!hours.length) {
+        toast.error('Add at least one day you can teach');
+        return;
+      }
+      if (!hours.every(isValidRange)) {
+        toast.error('Check your hours', { description: 'Each end time must be after its start time.' });
+        return;
+      }
+    }
     setDirection(1);
     if (step < totalSteps) {
       setStep(prev => prev + 1);
@@ -144,7 +159,7 @@ function OnboardingFlow({ user, next, startAsTutor }) {
         monthlyPrice: hourly * 7,
         freeDemo: true,
         demoDuration: '45 mins',
-        availableSlots: ['Mon 4:00 PM', 'Wed 5:00 PM', 'Sat 10:00 AM'],
+        weeklyHours: cleanWeeklyHours(finalData.tutorWeeklyHours),
         languages: ['English', 'Assamese', 'Hindi'],
       });
       toast.success('Tutor profile submitted', {
@@ -477,6 +492,35 @@ function OnboardingFlow({ user, next, startAsTutor }) {
                         />
                       </div>
 
+                      <button type="submit" className="onboarding-continue-btn">
+                        Continue to Teaching Hours
+                      </button>
+                    </form>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* TUTOR STEP 6: WEEKLY TEACHING HOURS */}
+              {step === 6 && (
+                <motion.div
+                  key="step6"
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  className="onboarding-step-card"
+                >
+                  <div className="tutor-custom-form-block">
+                    <h2 className="onboarding-question">When can you teach?</h2>
+                    <p className="wh-help onboarding-wh-help">
+                      Students book free demo classes inside these hours. You accept each request first, and you can change your hours any time.
+                    </p>
+                    <form onSubmit={handleCustomNext} className="onboarding-input-grid">
+                      <WeeklyHoursEditor
+                        value={formData.tutorWeeklyHours}
+                        onChange={(hours) => setFormData(prev => ({ ...prev, tutorWeeklyHours: hours }))}
+                      />
                       <button type="submit" className="onboarding-continue-btn finalize">
                         {saving ? 'Saving...' : 'Submit Profile for Verification'}
                       </button>

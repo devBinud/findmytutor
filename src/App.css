@@ -860,7 +860,7 @@
   bottom: -30px;
   left: -20px;
   background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  border: none;
   padding: 0.85rem 1.1rem;
   border-radius: 18px;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
@@ -985,7 +985,7 @@
   background: var(--bg-card);
   padding: 1.5rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-ui);
+  border: none;
   flex: 1;
   box-shadow: var(--shadow-sm);
   position: relative;
@@ -1083,7 +1083,7 @@
 .tutor-search-card {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.5rem;
   box-shadow: var(--shadow-sm);
   display: flex;
@@ -1368,7 +1368,7 @@
   background: #FFFFFF;
   padding: 1.5rem;
   border-radius: 20px;
-  border: 1px solid #E2E8F0;
+  border: none;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   position: sticky;
   top: 96px;
@@ -1681,7 +1681,7 @@
   gap: 1.75rem;
   background: #FFFFFF;
   border-radius: 20px;
-  border: 1px solid #E2E8F0;
+  border: none;
   padding: 1.5rem 1.75rem;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
   margin-bottom: 1.25rem;
@@ -1821,7 +1821,7 @@
 .profile-header-card {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 2rem;
   display: flex;
   justify-content: space-between;
@@ -1882,7 +1882,7 @@
 
 .pricing-summary-card {
   background: #F8FAFC;
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.5rem;
   border-radius: var(--radius-md);
   text-align: center;
@@ -1903,7 +1903,7 @@
 
 .profile-section {
   background: var(--bg-card);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.75rem;
   border-radius: var(--radius-lg);
   margin-bottom: 1.75rem;
@@ -1928,17 +1928,27 @@
   gap: 1.5rem;
 }
 
+.matrix-block h4 {
+  margin: 0 0 0.6rem;
+}
+
+.matrix-block .tags-flex {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 .matrix-tag {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.9rem;
+  border-radius: 9999px;
   font-size: 0.85rem;
   font-weight: 600;
-  margin: 0.2rem;
+  margin: 0;
 }
 
 .matrix-tag.subject {
-  background: #EFF6FF;
+  background: #ECFDF5;
   color: var(--primary);
 }
 
@@ -1949,33 +1959,74 @@
 
 .availability-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
 }
 
 .slots-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin: 1rem 0;
 }
 
 .slot-pill-btn {
-  background: #F8FAFC;
-  border: 1px solid var(--border-ui);
-  padding: 0.5rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.8rem;
+  background: #ECFDF5;
+  color: var(--primary);
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  font-family: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   text-align: center;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .slot-pill-btn:hover {
-  border-color: var(--primary);
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.demo-perks-box {
+  margin-top: 0.5rem;
+}
+
+.demo-perks-box h4 {
+  margin: 0 0 0.6rem;
+}
+
+.demo-perks-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.demo-perks-box li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.demo-perks-box .perk-check {
+  flex-shrink: 0;
   color: var(--primary);
+  font-weight: 700;
+}
+
+.availability-card .btn-full {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem 1.1rem;
 }
 
 /* DEMO BOOKING & STATUS TRACKER */
@@ -2012,7 +2063,7 @@
   background: var(--bg-card);
   padding: 2rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-ui);
+  border: none;
   box-shadow: var(--shadow-sm);
 }
 
@@ -2056,7 +2107,59 @@
   border: 1px solid var(--border-ui);
   border-radius: var(--radius-md);
   font-size: 0.92rem;
+  font-family: inherit;
   outline: none;
+}
+
+.booking-main-form .btn-full {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .booking-content-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .tutor-mini-card-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .fmt-booking-page {
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  .booking-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .booking-header h1 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0.75rem 0 0.5rem;
+  }
+
+  .booking-header p {
+    font-size: 0.92rem;
+  }
+
+  .booking-main-form {
+    padding: 1.25rem;
+  }
+
+  .form-row-2,
+  .form-row-3 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .form-section-title {
+    font-size: 1.05rem;
+  }
 }
 
 .slot-select-pills {
@@ -2089,10 +2192,330 @@
   font-weight: 500;
 }
 
+/* DEMO DATE PICKER (booking page) */
+.date-chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.15rem 0 0.6rem;
+  margin-bottom: 0.4rem;
+  scrollbar-width: thin;
+}
+
+.date-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  min-width: 64px;
+  padding: 0.55rem 0.5rem;
+  border: none;
+  border-radius: 14px;
+  background: #F1F5F9;
+  color: #334155;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.date-chip:hover {
+  background: #E2E8F0;
+}
+
+.date-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.date-chip-wd,
+.date-chip-mon {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
+
+.date-chip-num {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.slot-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.82rem;
+  color: #64748B;
+}
+
+.slot-hint strong {
+  color: var(--primary);
+}
+
+.slot-link-btn {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #047857;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.custom-time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+/* WEEKLY HOURS (tutor profile summary) */
+.hours-summary {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.hours-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.hours-days {
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.hours-range {
+  color: #475569;
+  text-align: right;
+}
+
+/* WEEKLY HOURS EDITOR (onboarding + edit profile) */
+.wh-help {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  color: #64748B;
+  line-height: 1.5;
+}
+
+.weekly-hours-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.wh-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #F1F5F9;
+}
+
+.wh-row:last-child {
+  border-bottom: none;
+}
+
+.weekly-hours-editor .wh-day {
+  position: relative;
+  margin: 0;
+  font-size: inherit;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 92px;
+  padding-top: 0.45rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.weekly-hours-editor .wh-day input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+}
+
+.wh-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #CBD5E1;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.wh-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease;
+}
+
+.wh-day input:checked + .wh-switch {
+  background: var(--primary);
+}
+
+.wh-day input:checked + .wh-switch::after {
+  transform: translateX(14px);
+}
+
+.wh-day input:focus-visible + .wh-switch {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.wh-day-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-heading);
+}
+
+.wh-ranges {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.wh-off {
+  padding-top: 0.45rem;
+  font-size: 0.88rem;
+  color: #94A3B8;
+}
+
+.wh-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.weekly-hours-editor .wh-range select {
+  width: auto;
+  min-width: 108px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-ui);
+  border-radius: 10px;
+  background: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--text-heading);
+}
+
+.wh-sep {
+  font-size: 0.82rem;
+  color: #64748B;
+}
+
+.wh-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94A3B8;
+  cursor: pointer;
+}
+
+.wh-icon-btn:hover {
+  background: #F1F5F9;
+  color: #DC2626;
+}
+
+.wh-error {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  color: #DC2626;
+}
+
+.wh-add-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #047857;
+  cursor: pointer;
+}
+
+.onboarding-wh-help {
+  text-align: center;
+}
+
+/* Tutor dashboard: reminder to set weekly hours */
+.hours-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  background: #ECFDF5;
+}
+
+.hours-nudge strong {
+  color: var(--primary);
+}
+
+.hours-nudge p {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+@media (max-width: 600px) {
+  .wh-row {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .weekly-hours-editor .wh-day,
+  .wh-off {
+    padding-top: 0;
+  }
+
+  .hours-nudge {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 /* TUTOR PREVIEW SIDEBAR */
 .tutor-mini-card-sidebar {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  border: none;
   border-radius: 20px;
   padding: 2rem 1.75rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
@@ -2193,7 +2616,7 @@
   background: var(--bg-card);
   padding: 2rem;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-ui);
+  border: none;
   margin: 2rem 0;
   text-align: left;
 }
@@ -2245,7 +2668,7 @@
 .chat-layout-card {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-ui);
+  border: none;
   display: grid;
   grid-template-columns: 300px 1fr;
   height: 680px;
@@ -2407,7 +2830,7 @@
 
 .dashboard-header-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.75rem;
   border-radius: var(--radius-lg);
   display: flex;
@@ -2456,7 +2879,7 @@
 
 .metric-card {
   background: var(--bg-card);
-  border: 1px solid var(--border-ui);
+  border: none;
   padding: 1.5rem;
   border-radius: var(--radius-lg);
   display: flex;
@@ -3175,7 +3598,7 @@
 .faq-card {
   background: #FFFFFF;
   border-radius: 18px;
-  border: 1px solid #E2E8F0;
+  border: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
   overflow: hidden;
   transition: all 0.25s ease;
@@ -3871,6 +4294,18 @@
 .action-buttons-stack .btn-full {
   width: 100%;
   justify-content: center;
+  padding: 0.7rem 1.1rem;
+  font-size: 0.92rem;
+  border-radius: var(--radius-md);
+}
+
+.action-buttons-stack .btn-primary.btn-lg {
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+.action-buttons-stack .btn-primary.btn-lg:hover {
+  transform: none;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
 }
 
 @media (max-width: 768px) {
