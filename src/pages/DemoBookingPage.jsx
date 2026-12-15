@@ -7,6 +7,7 @@ import { useTutor, useSlotHolds } from '../lib/hooks'
 import { createBooking, tutorRating, LEARNER_ROLES, VERIFICATION, SlotTakenError } from '../lib/db'
 import { openSlotsByDay, demoMinutes, formatSlot, slotKey, dateKey, BOOKING_WINDOW_DAYS } from '../lib/schedule'
 import Avatar from '../components/Avatar'
+import bannerImg from '../assets/breadcrumbs_image.webp'
 import { LoadingState, MessageState, SignInRequired } from '../components/PageState'
 import { useSeo } from '../lib/seo'
 
@@ -136,7 +137,9 @@ function BookingForm({ tutor, user, profile }) {
 
   return (
     <div className="fmt-booking-page">
-      <div className="fmt-container-inner">
+      <img src={bannerImg} alt="" className="booking-banner" fetchPriority="high" />
+
+      <div className="fmt-container-inner booking-body">
         {!submittedBooking ? (
           <div className="booking-form-wrapper">
             <div className="booking-header">
@@ -146,6 +149,29 @@ function BookingForm({ tutor, user, profile }) {
             </div>
 
             <div className="booking-content-grid">
+              {/* TUTOR SUMMARY: right-hand sticky card on desktop, compact strip above the form on mobile */}
+              <aside className="tutor-mini-card-sidebar" aria-label={`About ${tutor.name}`}>
+                <Avatar src={tutor.photo} name={tutor.name} className="tutor-sidebar-avatar" />
+                <h3 className="tutor-sidebar-name">{tutor.name}</h3>
+                <p className="tutor-sidebar-title">{tutor.title}</p>
+
+                <div className="tutor-sidebar-meta">
+                  <span className="sidebar-meta-item verified">Verified Tutor</span>
+                  <span className="sidebar-meta-dot">•</span>
+                  <span className="sidebar-meta-item rating">★ {tutorRating(tutor).label}</span>
+                </div>
+
+                <div className="tutor-sidebar-rate-line">
+                  <span className="rate-val">₹{tutor.hourlyPrice}<small>/hr</small></span>
+                  <span className="rate-free-badge">Free Demo Class</span>
+                </div>
+
+                <p className="tutor-sidebar-note">
+                  No payment required. Free {tutor.demoDuration || '45-minute'} demo with zero obligation to continue.
+                  Your phone number is shared only with {tutor.name}, and only once they accept your request.
+                </p>
+              </aside>
+
               <form onSubmit={handleSubmit} className="booking-main-form">
                 <h3 className="form-section-title">Student & Parent Information</h3>
                 
@@ -193,7 +219,7 @@ function BookingForm({ tutor, user, profile }) {
                   </div>
                 </div>
 
-                <h3 className="form-section-title" style={{ marginTop: '1.25rem' }}>Academic & Slot Details</h3>
+                <h3 className="form-section-title is-spaced">Academic & Slot Details</h3>
 
                 <div className="form-row-3">
                   <div className="form-group">
@@ -309,7 +335,6 @@ function BookingForm({ tutor, user, profile }) {
                   <label>Learning Concerns / Topics to Cover</label>
                   <textarea 
                     rows="3"
-                    placeholder="e.g. Needs help with Quadratic Equations and Exam Strategy..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />
@@ -318,30 +343,12 @@ function BookingForm({ tutor, user, profile }) {
                 <button type="submit" className="btn-primary btn-lg btn-full mt-2" disabled={submitting}>
                   <FaCircleCheck style={{ marginRight: '6px' }} /> {submitting ? 'Sending...' : 'Request Demo'}
                 </button>
-              </form>
 
-              {/* TUTOR SUMMARY SIDEBAR */}
-              <div className="tutor-mini-card-sidebar">
-                <Avatar src={tutor.photo} name={tutor.name} className="tutor-sidebar-avatar" />
-                <h3 className="tutor-sidebar-name">{tutor.name}</h3>
-                <p className="tutor-sidebar-title">{tutor.title}</p>
-                
-                <div className="tutor-sidebar-meta">
-                  <span className="sidebar-meta-item verified">Verified Tutor</span>
-                  <span className="sidebar-meta-dot">•</span>
-                  <span className="sidebar-meta-item rating">★ {tutorRating(tutor).label}</span>
-                </div>
-
-                <div className="tutor-sidebar-rate-line">
-                  <span className="rate-val">₹{tutor.hourlyPrice}<small style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '500' }}>/hr</small></span>
-                  <span className="rate-free-badge">Free Demo Class</span>
-                </div>
-
-                <p className="tutor-sidebar-note">
-                  No payment required. Free {tutor.demoDuration || '45-minute'} demo with zero obligation to continue.
-                  Your phone number is shared only with {tutor.name}, and only once they accept your request.
+                {/* On small screens the sidebar note is hidden, so the reassurance sits right at the button. */}
+                <p className="booking-trust-note">
+                  No payment needed. Your number is shared only with {tutor.name}, and only after they accept.
                 </p>
-              </div>
+              </form>
             </div>
           </div>
         ) : (

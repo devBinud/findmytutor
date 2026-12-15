@@ -33,6 +33,8 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
+      // While the drawer pins the page, scrollY reads 0: keep the header as it was.
+      if (document.body.classList.contains('drawer-open')) return;
       if (window.scrollY > 40) {
         setScrolled(true);
       } else {
@@ -45,15 +47,33 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when mobile menu is open
+  // Lock the page behind the open mobile menu. overflow:hidden alone is ignored by
+  // iOS Safari, so pin the body at its current offset and restore it on close.
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.classList.add('drawer-open');
-    } else {
-      document.body.classList.remove('drawer-open');
-    }
+    if (!mobileMenuOpen) return;
+    const { body } = document;
+    const scrollY = window.scrollY;
+    const prev = body.getAttribute('style') || '';
+
+    body.classList.add('drawer-open');
+    Object.assign(body.style, {
+      position: 'fixed',
+      top: `-${scrollY}px`,
+      left: '0',
+      right: '0',
+      width: '100%',
+      overflow: 'hidden',
+    });
+
+    const openedOn = window.location.pathname;
+
     return () => {
-      document.body.classList.remove('drawer-open');
+      body.setAttribute('style', prev);
+      // Closed by following a link: the new page starts at the top. Otherwise put the
+      // page back where it was. Jump instantly, since html has scroll-behavior: smooth.
+      const top = window.location.pathname === openedOn ? scrollY : 0;
+      window.scrollTo({ top, behavior: 'instant' });
+      body.classList.remove('drawer-open');
     };
   }, [mobileMenuOpen]);
 

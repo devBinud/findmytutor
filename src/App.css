@@ -504,6 +504,16 @@
   padding: 1.5rem 1.25rem;
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain; /* reaching the end of the menu must not scroll the page */
+}
+
+.mobile-right-drawer,
+.drawer-backdrop {
+  overscroll-behavior: contain;
+}
+
+.drawer-backdrop.active {
+  touch-action: none; /* swiping the dimmed page does nothing */
 }
 
 .drawer-nav-links {
@@ -2031,17 +2041,30 @@
 
 /* DEMO BOOKING & STATUS TRACKER */
 .fmt-booking-page {
-  padding: 3rem 1.5rem 5rem;
+  padding: 0 0 5rem;
 }
 
-.booking-form-wrapper {
-  max-width: 960px;
-  margin: 0 auto;
+.booking-body {
+  padding: 3rem 1.5rem 0;
+}
+
+/* Full-width photo strip under the site header */
+.booking-banner {
+  display: block;
+  width: 100%;
+  height: clamp(140px, 22vw, 320px);
+  object-fit: cover;
+  object-position: 45% 35%;
 }
 
 .booking-header {
   text-align: center;
   margin-bottom: 2.5rem;
+}
+
+.booking-form-wrapper {
+  max-width: 960px;
+  margin: 0 auto;
 }
 
 .kicker-tag {
@@ -2117,20 +2140,202 @@
   margin-top: 0.5rem;
 }
 
+/* BOOKING FORM FIELDS: one consistent field style */
+.booking-main-form .form-group {
+  margin-bottom: 1.1rem;
+}
+
+.booking-main-form .form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.4rem;
+}
+
+.booking-main-form .form-group input,
+.booking-main-form .form-group select,
+.booking-main-form .form-group textarea {
+  display: block;
+  height: 48px;
+  padding: 0 0.95rem;
+  background-color: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  color: #0F172A;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.booking-main-form .form-group textarea {
+  height: auto;
+  min-height: 104px;
+  padding: 0.75rem 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.booking-main-form .form-group input:hover,
+.booking-main-form .form-group select:hover,
+.booking-main-form .form-group textarea:hover {
+  border-color: #CBD5E1;
+}
+
+.booking-main-form .form-group input:focus,
+.booking-main-form .form-group select:focus,
+.booking-main-form .form-group textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(4, 78, 59, 0.1);
+}
+
+.booking-main-form .form-group input::placeholder {
+  color: #94A3B8;
+}
+
+/* Own chevron, inset from the edge, instead of the browser's arrow pinned to the border */
+.booking-main-form .form-group select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 18px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+/* iOS centres date/time values and lets them collapse; keep them like the other fields */
+.booking-main-form .form-group input[type="date"],
+.booking-main-form .form-group input[type="time"] {
+  min-width: 0;
+  line-height: 48px;
+}
+
+.booking-main-form .form-group input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.booking-main-form .form-group input::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+/* Second section gets a divider so the two halves read as separate steps */
+.booking-main-form .form-section-title.is-spaced {
+  margin-top: 0.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid #F1F5F9;
+}
+
+/* The tutor card comes first in the markup (so mobile shows it above the form);
+   on desktop it is placed back in the right-hand column. */
+.booking-main-form {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.booking-trust-note {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .booking-content-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1rem;
   }
 
+  .booking-main-form {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  /* Compact tutor strip above the form */
   .tutor-mini-card-sidebar {
     position: static;
+    grid-column: auto;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: 52px 1fr auto;
+    grid-template-areas:
+      "avatar name  price"
+      "avatar title title"
+      "avatar meta  meta";
+    column-gap: 0.85rem;
+    row-gap: 0.1rem;
+    align-items: center;
+    text-align: left;
+    padding: 0.9rem 1rem;
+    border-radius: 16px;
+  }
+
+  .tutor-mini-card-sidebar .tutor-sidebar-avatar {
+    grid-area: avatar;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    border-width: 2px;
+    box-shadow: none;
+    align-self: center;
+  }
+
+  .tutor-mini-card-sidebar .tutor-sidebar-name {
+    grid-area: name;
+    font-size: 1rem;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tutor-mini-card-sidebar .tutor-sidebar-title {
+    grid-area: title;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+
+  .tutor-mini-card-sidebar .tutor-sidebar-meta {
+    grid-area: meta;
+    justify-content: flex-start;
+    font-size: 0.75rem;
+    margin: 0.15rem 0 0;
+    gap: 0.35rem;
+  }
+
+  /* Let the price sit directly in the grid; the free-demo badge repeats the page kicker, so drop it */
+  .tutor-mini-card-sidebar .tutor-sidebar-rate-line {
+    display: contents;
+  }
+
+  .tutor-mini-card-sidebar .rate-val {
+    grid-area: price;
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .tutor-mini-card-sidebar .rate-free-badge,
+  .tutor-mini-card-sidebar .tutor-sidebar-note {
+    display: none;
+  }
+
+  .booking-trust-note {
+    display: block;
+    margin: 0.75rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #64748B;
+    text-align: center;
   }
 }
 
 @media (max-width: 600px) {
   .fmt-booking-page {
-    padding: 1.5rem 1rem 3rem;
+    padding-bottom: 3rem;
+  }
+
+  .booking-body {
+    padding: 1.5rem 1rem 0;
   }
 
   .booking-header {
@@ -2160,6 +2365,13 @@
   .form-section-title {
     font-size: 1.05rem;
   }
+
+  /* 16px or more stops iOS Safari zooming the page when a field is tapped */
+  .booking-main-form .form-group input,
+  .booking-main-form .form-group select,
+  .booking-main-form .form-group textarea {
+    font-size: 16px;
+  }
 }
 
 .slot-select-pills {
@@ -2169,27 +2381,27 @@
 }
 
 .slot-pill {
-  background: #F8FAFC;
+  background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
-  padding: 0.45rem 1rem;
-  border-radius: 9999px;
-  font-size: 0.85rem;
-  font-weight: 500;
+  min-height: 40px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: #334155;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .slot-pill:hover {
-  background: #F1F5F9;
   border-color: #CBD5E1;
 }
 
 .slot-pill.active {
-  background: #047857;
+  background: var(--primary);
   color: #FFFFFF;
-  border-color: #047857;
-  font-weight: 500;
+  border-color: var(--primary);
 }
 
 /* DEMO DATE PICKER (booking page) */
@@ -2208,23 +2420,24 @@
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
-  min-width: 64px;
-  padding: 0.55rem 0.5rem;
-  border: none;
-  border-radius: 14px;
-  background: #F1F5F9;
+  min-width: 60px;
+  padding: 0.5rem 0.5rem;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 12px;
+  background: #FFFFFF;
   color: #334155;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .date-chip:hover {
-  background: #E2E8F0;
+  border-color: #CBD5E1;
 }
 
 .date-chip.active {
   background: var(--primary);
+  border-color: var(--primary);
   color: #FFFFFF;
 }
 
@@ -2521,6 +2734,9 @@
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   position: sticky;
   top: 90px;
+  align-self: start; /* a stretched grid item can't stick */
+  grid-column: 2;
+  grid-row: 1;
   text-align: center;
 }
 
@@ -2586,6 +2802,12 @@
   font-size: 1.25rem;
   font-weight: 800;
   color: #0F172A;
+}
+
+.rate-val small {
+  font-size: 0.85rem;
+  color: #64748B;
+  font-weight: 500;
 }
 
 .rate-free-badge {
