@@ -1,0 +1,651 @@
+/* ==========================================================
+   PRERO AI — SCOPED CHATBOT STYLES
+   Matches FindMyTutor Forest Green / Mint / Inter / Farro
+   ========================================================== */
+
+.prero-root {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1200;
+  font-family: var(--font-sans);
+}
+
+/* ---------------- Floating Launcher Button ---------------- */
+
+.prero-launcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 1.35rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #044E3B 0%, #065F46 100%);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(4, 78, 59, 0.36);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.prero-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(4, 78, 59, 0.46);
+  background: linear-gradient(135deg, #065F46 0%, #047857 100%);
+}
+
+.prero-launcher.on-dark {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 10px 28px rgba(2, 44, 34, 0.45);
+}
+
+.prero-launcher.on-dark:hover {
+  background: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+  box-shadow: 0 14px 32px rgba(2, 44, 34, 0.55);
+}
+
+.prero-launcher:active {
+  transform: translateY(0);
+}
+
+.prero-launcher.is-open {
+  background: #022C22;
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.prero-launcher.is-open.on-dark {
+  background: #059669;
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+.prero-launcher-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.prero-launcher.on-dark .prero-launcher-icon,
+.prero-launcher.is-open .prero-launcher-icon {
+  color: #FFFFFF;
+}
+
+/* ---------------- Chat Panel ---------------- */
+
+.prero-panel {
+  position: fixed;
+  bottom: 84px;
+  right: 24px;
+  width: 382px;
+  max-width: calc(100vw - 32px);
+  height: 556px;
+  max-height: calc(100dvh - 116px);
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  border: 1px solid #D1FAE5;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 56px -12px rgba(2, 44, 34, 0.28),
+    0 8px 20px -6px rgba(2, 44, 34, 0.12);
+  transform-origin: bottom right;
+  animation: preroSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes preroSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------------- Header ---------------- */
+
+.prero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 0.9rem 1.05rem;
+  background: linear-gradient(135deg, #044E3B 0%, #065F46 100%);
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.prero-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.prero-header-avatar {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.prero-header-meta {
+  min-width: 0;
+}
+
+.prero-header-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+}
+
+.prero-header-sub {
+  margin: 0.12rem 0 0;
+  font-size: 0.74rem;
+  color: #D1FAE5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prero-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.prero-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #D1FAE5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.prero-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+}
+
+/* ---------------- Messages Stream ---------------- */
+
+.prero-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 0.9rem;
+  background: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  overscroll-behavior: contain;
+}
+
+.prero-messages::-webkit-scrollbar {
+  width: 5px;
+}
+
+.prero-messages::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+.prero-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.prero-msg-row.is-user {
+  justify-content: flex-end;
+}
+
+.prero-msg-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #044E3B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.prero-msg-content {
+  display: flex;
+  flex-direction: column;
+  max-width: 84%;
+  gap: 0.42rem;
+}
+
+.prero-msg-row.is-user .prero-msg-content {
+  align-items: flex-end;
+}
+
+.prero-bubble {
+  padding: 0.68rem 0.88rem;
+  border-radius: 16px;
+  font-size: 0.86rem;
+  line-height: 1.48;
+  word-wrap: break-word;
+}
+
+.prero-bubble.is-bot {
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1px solid #E2E8F0;
+  border-top-left-radius: 5px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.prero-bubble.is-user {
+  background: #044E3B;
+  color: #FFFFFF;
+  border-top-right-radius: 5px;
+  box-shadow: 0 4px 12px rgba(4, 78, 59, 0.2);
+}
+
+.prero-msg-text p {
+  margin: 0;
+}
+
+.prero-msg-text p + p,
+.prero-msg-text p + .prero-bullet-line,
+.prero-msg-text .prero-bullet-line + p {
+  margin-top: 0.32rem;
+}
+
+.prero-bullet-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.24rem;
+}
+
+.prero-bullet-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #10B981;
+  margin-top: 0.48rem;
+  flex-shrink: 0;
+}
+
+.prero-line-spacer {
+  height: 0.35rem;
+}
+
+.prero-msg-time {
+  font-size: 0.66rem;
+  color: #94A3B8;
+  padding: 0 0.2rem;
+}
+
+.prero-msg-time.is-user {
+  text-align: right;
+}
+
+/* ---------------- Inline Tutor Cards ---------------- */
+
+.prero-tutor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.prero-tutor-card {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.58rem 0.7rem;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  color: #0F172A;
+  text-decoration: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.prero-tutor-card:hover {
+  border-color: #10B981;
+  box-shadow: 0 6px 16px rgba(4, 78, 59, 0.1);
+  transform: translateY(-1px);
+  color: #0F172A;
+}
+
+.prero-tutor-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.prero-tutor-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.prero-tutor-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.prero-tutor-name {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #044E3B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prero-verified-icon {
+  color: #10B981;
+  flex-shrink: 0;
+}
+
+.prero-tutor-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.71rem;
+  color: #64748B;
+  margin-top: 0.1rem;
+}
+
+.prero-tutor-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  color: #B45309;
+  font-weight: 600;
+}
+
+.prero-tutor-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prero-meta-sep {
+  color: #CBD5E1;
+}
+
+.prero-tutor-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.18rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.prero-demo-tag {
+  background: #ECFDF5;
+  color: #047857;
+  border-radius: 9999px;
+  padding: 0.08rem 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.prero-tutor-arrow {
+  color: #94A3B8;
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.prero-tutor-card:hover .prero-tutor-arrow {
+  color: #044E3B;
+  transform: translateX(2px);
+}
+
+/* ---------------- Action Buttons ---------------- */
+
+.prero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.prero-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.16s ease;
+}
+
+.prero-action-btn.is-primary {
+  background: #044E3B;
+  color: #FFFFFF;
+}
+
+.prero-action-btn.is-primary:hover {
+  background: #065F46;
+  color: #FFFFFF;
+}
+
+.prero-action-btn.is-secondary {
+  background: #FFFFFF;
+  color: #044E3B;
+  border: 1px solid #A7F3D0;
+}
+
+.prero-action-btn.is-secondary:hover {
+  background: #ECFDF5;
+  color: #022C22;
+}
+
+/* ---------------- Quick Reply Chips ---------------- */
+
+.prero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.36rem;
+  margin-top: 0.08rem;
+}
+
+.prero-chip {
+  padding: 0.34rem 0.72rem;
+  border: 1px solid #A7F3D0;
+  border-radius: 9999px;
+  background: #ECFDF5;
+  color: #044E3B;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.prero-chip:hover {
+  background: #044E3B;
+  border-color: #044E3B;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* ---------------- Typing Indicator ---------------- */
+
+.prero-typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.72rem 0.9rem;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  border-top-left-radius: 5px;
+}
+
+.prero-typing-bubble span {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #10B981;
+  animation: preroBounce 1.2s infinite ease-in-out both;
+}
+
+.prero-typing-bubble span:nth-child(1) {
+  animation-delay: -0.24s;
+}
+
+.prero-typing-bubble span:nth-child(2) {
+  animation-delay: -0.12s;
+}
+
+@keyframes preroBounce {
+  0%, 80%, 100% {
+    transform: scale(0.65);
+    opacity: 0.45;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ---------------- Composer ---------------- */
+
+.prero-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.75rem;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+  flex-shrink: 0;
+}
+
+.prero-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #CBD5E1;
+  border-radius: 9999px;
+  padding: 0.58rem 0.95rem;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: #0F172A;
+  background: #F8FAFC;
+  outline: none;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.prero-input::placeholder {
+  color: #94A3B8;
+}
+
+.prero-input:focus {
+  border-color: #044E3B;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.prero-send-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: #044E3B;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.prero-send-btn:hover:not(:disabled) {
+  background: #065F46;
+  transform: scale(1.04);
+}
+
+.prero-send-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.prero-footer-note {
+  padding: 0 0.75rem 0.52rem;
+  background: #FFFFFF;
+  text-align: center;
+  font-size: 0.67rem;
+  color: #94A3B8;
+}
+
+.prero-footer-note span {
+  font-weight: 700;
+  color: #065F46;
+}
+
+/* ---------------- Mobile Responsive ---------------- */
+
+@media (max-width: 640px) {
+  .prero-root {
+    bottom: 16px;
+    right: 16px;
+  }
+
+  .prero-launcher {
+    padding: 0.74rem 1rem;
+    font-size: 0.86rem;
+  }
+
+  .prero-panel {
+    inset: auto 10px 72px 10px;
+    width: auto;
+    max-width: none;
+    height: min(72dvh, 540px);
+    max-height: calc(100dvh - 88px);
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .prero-launcher {
+    padding: 0.82rem;
+  }
+
+  .prero-launcher-label {
+    display: none;
+  }
+}

@@ -2,7 +2,6 @@
 
 This document specifies the exact typography setup, font families, Google Font imports, and CSS rules used across the website so you can replicate it identically on any other website.
 
----
 
 ## 1. Font Families Used
 
