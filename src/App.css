@@ -116,15 +116,16 @@
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 2.2rem;
+  gap: clamp(1.1rem, 1.9vw, 2rem);
   list-style: none;
 }
 
 .nav-link {
   color: #374151;
   font-weight: 600;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.15s ease;
 }
 
@@ -2180,30 +2181,42 @@
 
 .booking-form-wrapper {
   max-width: 960px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
 .kicker-tag {
-  background: #EFF6FF;
+  display: inline-block;
+  background: #ECFDF5;
   color: var(--primary);
   font-weight: 800;
   font-size: 0.8rem;
-  padding: 0.25rem 0.75rem;
+  padding: 0.25rem 0.85rem;
   border-radius: var(--radius-full);
 }
 
 .booking-content-grid {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 2rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.booking-content-grid > * {
+  min-width: 0;
 }
 
 .booking-main-form {
   background: var(--bg-card);
   padding: 2rem;
   border-radius: var(--radius-lg);
-  border: none;
+  border: 1px solid #EEF2F6;
   box-shadow: var(--shadow-sm);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .form-section-title {
@@ -2216,18 +2229,21 @@
 
 .form-row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  min-width: 0;
 }
 
 .form-row-3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  min-width: 0;
 }
 
 .form-group {
   margin-bottom: 1.25rem;
+  min-width: 0;
 }
 
 .form-group label {
@@ -2242,6 +2258,9 @@
 .form-group select,
 .form-group textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.65rem 0.85rem;
   border: 1px solid var(--border-ui);
   border-radius: var(--radius-md);
@@ -2357,7 +2376,7 @@
 
 @media (max-width: 900px) {
   .booking-content-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
 
@@ -2371,8 +2390,10 @@
     position: static;
     grid-column: auto;
     grid-row: auto;
+    width: 100%;
+    min-width: 0;
     display: grid;
-    grid-template-columns: 52px 1fr auto;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
     grid-template-areas:
       "avatar name  price"
       "avatar title title"
@@ -2409,6 +2430,10 @@
     grid-area: title;
     font-size: 0.8rem;
     margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .tutor-mini-card-sidebar .tutor-sidebar-meta {
@@ -2447,39 +2472,41 @@
 
 @media (max-width: 600px) {
   .fmt-booking-page {
-    padding-bottom: 3rem;
+    padding-bottom: 5.5rem;
   }
 
   .booking-body {
-    padding: 1.5rem 1rem 0;
+    padding: 1.25rem 0.85rem 0;
   }
 
   .booking-header {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
   }
 
   .booking-header h1 {
-    font-size: 1.6rem;
-    line-height: 1.2;
-    margin: 0.75rem 0 0.5rem;
+    font-size: 1.5rem;
+    line-height: 1.22;
+    margin: 0.65rem 0 0.45rem;
   }
 
   .booking-header p {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
   }
 
   .booking-main-form {
-    padding: 1.25rem;
+    padding: 1.15rem 1rem;
+    border-radius: 18px;
   }
 
   .form-row-2,
   .form-row-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
   .form-section-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
   }
 
   /* 16px or more stops iOS Safari zooming the page when a field is tapped */
@@ -2488,12 +2515,19 @@
   .booking-main-form .form-group textarea {
     font-size: 16px;
   }
+
+  .date-chip {
+    min-width: 56px;
+    padding: 0.45rem 0.4rem;
+  }
 }
 
 .slot-select-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .slot-pill {
@@ -2524,14 +2558,21 @@
 .date-chip-row {
   display: flex;
   gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
-  padding: 0.15rem 0 0.6rem;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  padding: 0.15rem 0 0.65rem;
   margin-bottom: 0.4rem;
   scrollbar-width: thin;
 }
 
 .date-chip {
   flex: 0 0 auto;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2599,8 +2640,16 @@
 
 .custom-time-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  min-width: 0;
+}
+
+@media (max-width: 440px) {
+  .custom-time-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
 }
 
 /* WEEKLY HOURS EDITOR (onboarding + edit profile) */
@@ -2920,17 +2969,76 @@
 /* LIVE STATUS TRACKER */
 .booking-success-wrapper {
   max-width: 760px;
+  width: 100%;
+  min-width: 0;
   margin: 0 auto;
   text-align: center;
 }
 
-.status-tracker-card {
+.success-banner {
+  margin-bottom: 1.75rem;
+}
+
+.success-banner h2 {
+  margin: 0.85rem 0 0.4rem;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+}
+
+.booking-id-text {
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.status-tracker-card,
+.booking-details-summary {
   background: var(--bg-card);
-  padding: 2rem;
+  padding: 1.75rem;
   border-radius: var(--radius-lg);
-  border: none;
-  margin: 2rem 0;
+  border: 1px solid #EEF2F6;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.25rem;
   text-align: left;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.92rem;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .status-tracker-card,
+  .booking-details-summary {
+    padding: 1.25rem 1rem;
+    border-radius: 16px;
+  }
+
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+
+  .success-actions {
+    flex-direction: column;
+  }
+
+  .success-actions > * {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 .status-stepper {
@@ -2962,6 +3070,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .stepper-item.completed .step-circle {
@@ -5177,7 +5286,6 @@
     line-height: 1.5;
     color: #475569;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }

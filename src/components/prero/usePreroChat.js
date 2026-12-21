@@ -4,31 +4,31 @@ import { subscribeVerifiedTutors } from '../../lib/db';
 import { PRERO_CONFIG, buildWelcomeMessage } from './preroConfig';
 import { createUserMessage, generatePreroReply } from './preroEngine';
 
-function loadSavedMessages() {
+function clearLegacyStorage() {
   try {
-    const raw = localStorage.getItem(PRERO_CONFIG.storageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
+    localStorage.removeItem(PRERO_CONFIG.storageKey);
   } catch {
-    // Ignore storage read errors (e.g., private browsing restrictions)
+    // Ignore storage errors (e.g., private browsing restrictions)
   }
-  return [];
 }
 
-export function usePreroChat() {
+export function usePreroChat({ autoSubscribeTutors = false } = {}) {
   const { role } = useAuth();
 
   const [isOpen, setIsOpen] = useState(false);
-  const [hasOpened, setHasOpened] = useState(false);
+  const [hasOpened, setHasOpened] = useState(autoSubscribeTutors);
   const [unread, setUnread] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
   const [tutors, setTutors] = useState([]);
   const [context, setContext] = useState({});
-  const [history, setHistory] = useState(() => loadSavedMessages());
+  const [history, setHistory] = useState([]);
 
   const replyTimerRef = useRef(null);
+
+  // Remove any previously saved localStorage history so every session starts fresh.
+  useEffect(() => {
+    clearLegacyStorage();
+  }, []);
 
   // Always derive the welcome greeting from the latest role when no messages exist yet.
   const messages = useMemo(() => {
@@ -38,20 +38,6 @@ export function usePreroChat() {
     }
     return history;
   }, [history, role]);
-
-  // Save conversation messages to localStorage (skip storing an untouched welcome-only state).
-  useEffect(() => {
-    try {
-      if (history.length === 0) {
-        localStorage.removeItem(PRERO_CONFIG.storageKey);
-      } else {
-        const trimmed = history.slice(-PRERO_CONFIG.maxMessages);
-        localStorage.setItem(PRERO_CONFIG.storageKey, JSON.stringify(trimmed));
-      }
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [history]);
 
   // Lazily subscribe to verified tutors only after the user opens Prero AI once.
   useEffect(() => {
@@ -135,11 +121,7 @@ export function usePreroChat() {
     setIsTyping(false);
     setContext({});
     setHistory([]);
-    try {
-      localStorage.removeItem(PRERO_CONFIG.storageKey);
-    } catch {
-      // Ignore storage errors
-    }
+    clearLegacyStorage();
   }, []);
 
   return {

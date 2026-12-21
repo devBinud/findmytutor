@@ -70,9 +70,7 @@ export default function PreroLauncher({ isOpen, onClick }) {
       type="button"
       className={`prero-launcher ${isOpen ? 'is-open' : ''} ${onDarkBg ? 'on-dark' : ''}`}
       onClick={onClick}
-      aria-label={isOpen ? `Close ${PRERO_CONFIG.name}` : `Chat with ${PRERO_CONFIG.name}`}
-      aria-expanded={isOpen}
-      aria-controls="prero-chat-panel"
+      aria-label={isOpen ? `Close ${PRERO_CONFIG.name}` : `Open ${PRERO_CONFIG.name}`}
     >
       <span className="prero-launcher-icon" aria-hidden="true">
         {isOpen ? <FaXmark size={18} /> : <PreroLogo size={22} />}

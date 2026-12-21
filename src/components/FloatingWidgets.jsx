@@ -1,12 +1,17 @@
-import { useLocation } from 'react-router-dom'
-import { PreroChat } from './prero'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { PreroLauncher } from './prero'
+import './prero/prero.css'
 
 export default function FloatingWidgets() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
-  // Hide floating chatbot on the direct tutor-parent messaging page
-  // so it never overlaps the inbox composer.
-  if (pathname === '/chat') return null;
+  // Hide floating launcher on messaging pages
+  if (pathname === '/chat' || pathname === '/prero-ai') return null;
 
-  return <PreroChat />;
+  return (
+    <div className="prero-root">
+      <PreroLauncher isOpen={false} onClick={() => navigate('/prero-ai')} />
+    </div>
+  );
 }

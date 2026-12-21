@@ -15,11 +15,13 @@ import PhilosophyPage from './pages/PhilosophyPage'
 import LegalPage from './pages/LegalPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import PostRequirementPage from './pages/PostRequirementPage'
+import LearnEnglishPage from './pages/LearnEnglishPage'
 
 import AdminDashboard from './admin/AdminDashboard'
 import AdminLogin from './admin/AdminLogin'
 import LoginPage from './pages/LoginPage'
 import GetStartedOnboarding from './pages/GetStartedOnboarding'
+import { PreroPage } from './components/prero'
 import { Toaster } from 'sonner'
 
 import './App.css'
@@ -38,6 +40,17 @@ function App() {
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isAuthRoute = location.pathname === '/login';
   const isOnboardingRoute = location.pathname === '/get-started';
+  const isPreroRoute = location.pathname === '/prero-ai';
+
+  if (isPreroRoute) {
+    return (
+      <>
+        <Toaster richColors position="top-right" theme="light" closeButton />
+        <ScrollToTop />
+        <PreroPage />
+      </>
+    );
+  }
 
   if (isOnboardingRoute) {
     return (
@@ -89,6 +102,7 @@ function App() {
           <Route path="/tutor/edit-profile" element={<TutorEditProfilePage />} />
           <Route path="/my-bookings" element={<MyBookingsPage />} />
           <Route path="/post-requirement" element={<PostRequirementPage />} />
+          <Route path="/learn-english" element={<LearnEnglishPage />} />
           <Route path="/faqs" element={<PhilosophyPage />} />
           <Route path="/privacy-policy" element={<LegalPage />} />
           <Route path="/cookie-policy" element={<LegalPage />} />

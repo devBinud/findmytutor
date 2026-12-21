@@ -59,6 +59,7 @@ function entry(path, { lastmod = today, changefreq = 'weekly', priority = '0.5' 
 const urls = [
   entry('/', { changefreq: 'daily', priority: '1.0' }),
   entry('/tutors', { changefreq: 'daily', priority: '0.9' }),
+  entry('/learn-english', { changefreq: 'weekly', priority: '0.8' }),
   entry('/faqs', { changefreq: 'monthly', priority: '0.6' }),
   entry('/post-requirement', { changefreq: 'monthly', priority: '0.5' }),
   entry('/privacy-policy', { changefreq: 'yearly', priority: '0.3' }),

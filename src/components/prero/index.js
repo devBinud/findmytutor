@@ -1,4 +1,5 @@
 export { default as PreroChat } from './PreroChat';
+export { default as PreroPage } from './PreroPage';
 export { default as PreroLauncher } from './PreroLauncher';
 export { default as PreroLogo } from './PreroLogo';
 export { default as PreroMessage } from './PreroMessage';

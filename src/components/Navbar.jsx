@@ -165,6 +165,11 @@ export default function Navbar() {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/learn-english" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
+                Learn English
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/faqs" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
                 How it works
               </NavLink>
@@ -295,6 +300,11 @@ export default function Navbar() {
             <li>
               <NavLink to="/tutors" className={({ isActive }) => (isActive ? "drawer-nav-link active" : "drawer-nav-link")} onClick={() => setMobileMenuOpen(false)}>
                 Our tutors
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/learn-english" className={({ isActive }) => (isActive ? "drawer-nav-link active" : "drawer-nav-link")} onClick={() => setMobileMenuOpen(false)}>
+                Learn English
               </NavLink>
             </li>
             <li>

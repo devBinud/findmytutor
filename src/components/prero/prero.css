@@ -649,3 +649,155 @@
     display: none;
   }
 }
+
+/* ==========================================================
+   DEDICATED FULL-PAGE ROUTE (/prero-ai)
+   Uses visualViewport vars so mobile keyboards never clip UI
+   ========================================================== */
+
+.prero-page {
+  position: fixed;
+  top: var(--prero-vvt, 0px);
+  left: 0;
+  right: 0;
+  height: var(--prero-vvh, 100dvh);
+  display: flex;
+  justify-content: center;
+  background: linear-gradient(180deg, #ECFDF5 0%, #F1F5F9 45%, #F8FAFC 100%);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  z-index: 100;
+}
+
+.prero-page-shell {
+  width: 100%;
+  max-width: 820px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  box-shadow: 0 20px 50px -16px rgba(2, 44, 34, 0.16);
+  overflow: hidden;
+}
+
+.prero-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 1rem;
+  padding-top: max(0.78rem, env(safe-area-inset-top));
+  background: linear-gradient(135deg, #044E3B 0%, #065F46 100%);
+  color: #FFFFFF;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(2, 44, 34, 0.18);
+  z-index: 2;
+}
+
+.prero-page-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.prero-back-btn {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.prero-back-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.prero-page-browse-link {
+  padding: 0.42rem 0.85rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.prero-page-browse-link:hover {
+  background: #FFFFFF;
+  color: #044E3B;
+}
+
+.prero-page-messages {
+  padding: 1.1rem 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prero-page-stream {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.prero-page-composer-wrap {
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border-top: 1px solid #E2E8F0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.prero-page-composer {
+  max-width: 752px;
+  margin: 0 auto;
+  border-top: none;
+  padding: 0.72rem 0.95rem 0.5rem;
+}
+
+.prero-page-input {
+  padding: 0.68rem 1.05rem;
+  font-size: 1rem;
+}
+
+.prero-page-send-btn {
+  width: 40px;
+  height: 40px;
+}
+
+.prero-page-footer-note {
+  padding-bottom: 0.55rem;
+}
+
+@media (min-width: 821px) {
+  .prero-page {
+    padding: 1.25rem;
+  }
+
+  .prero-page-shell {
+    border-radius: 22px;
+    border: 1px solid #D1FAE5;
+  }
+}
+
+@media (max-width: 520px) {
+  .prero-page-browse-link {
+    display: none;
+  }
+
+  .prero-page-messages {
+    padding: 0.9rem 0.75rem;
+  }
+
+  .prero-msg-content {
+    max-width: 88%;
+  }
+
+  .prero-bubble {
+    font-size: 0.9rem;
+  }
+}
