@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { FaArrowLeft, FaStar } from 'react-icons/fa6'
+import { FaArrowLeft, FaCamera, FaStar } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth, homeForRole } from '../context/AuthContext'
 import { registerTutor, saveUserProfile, LEARNER_ROLES, ROLES } from '../lib/db'
 import { SUBJECT_CATEGORIES } from '../lib/subjects'
+import { processAvatarFile } from '../lib/imageUpload'
 import WeeklyHoursEditor from '../components/WeeklyHoursEditor'
 import { cleanWeeklyHours, isValidRange } from '../lib/schedule'
 import './GetStartedOnboarding.css'
@@ -57,6 +58,7 @@ function OnboardingFlow({ user, next, startAsTutor }) {
   const [formData, setFormData] = useState({
     userType: startAsTutor ? ROLES.TUTOR : '',
     tutorName: user.displayName || '',
+    tutorPhoto: user.photoURL || '',
     tutorPhone: '',
     tutorEmail: user.email || '',
     tutorSubject: '',
@@ -70,6 +72,26 @@ function OnboardingFlow({ user, next, startAsTutor }) {
     // Mon-Fri 4-7 PM to start with; the tutor adjusts it on the last step.
     tutorWeeklyHours: [1, 2, 3, 4, 5].map((day) => ({ day, start: '16:00', end: '19:00' })),
   });
+
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+
+  const handlePhotoChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoError('');
+    setPhotoUploading(true);
+    try {
+      const dataUrl = await processAvatarFile(file);
+      setFormData((prev) => ({ ...prev, tutorPhoto: dataUrl }));
+    } catch (err) {
+      setPhotoError(err.message);
+      toast.error('Could not upload photo', { description: err.message });
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
 
   const isTutor = formData.userType === ROLES.TUTOR;
   const totalSteps = 6;
@@ -109,6 +131,13 @@ function OnboardingFlow({ user, next, startAsTutor }) {
 
   const handleCustomNext = (e) => {
     if (e) e.preventDefault();
+    if (step === 2 && !formData.tutorPhoto) {
+      setPhotoError('Please upload a profile photo to continue.');
+      toast.error('Profile photo required', {
+        description: 'Parents and students trust tutors with a clear profile photo.',
+      });
+      return;
+    }
     if (step === totalSteps) {
       const hours = formData.tutorWeeklyHours;
       if (!hours.length) {
@@ -137,6 +166,15 @@ function OnboardingFlow({ user, next, startAsTutor }) {
 
   const registerAsTutor = async (finalData) => {
     if (saving) return;
+    if (!finalData.tutorPhoto) {
+      setPhotoError('Please upload a profile photo before submitting.');
+      setDirection(-1);
+      setStep(2);
+      toast.error('Profile photo required', {
+        description: 'Upload a clear profile photo to finish your tutor registration.',
+      });
+      return;
+    }
     setSaving(true);
     try {
       const name = (finalData.tutorName || user.displayName || '').trim();
@@ -146,7 +184,7 @@ function OnboardingFlow({ user, next, startAsTutor }) {
         phone: finalData.tutorPhone,
         name,
         title: `${subject} Tutor`,
-        photo: user.photoURL || '',
+        photo: finalData.tutorPhoto,
         location: finalData.tutorLocation || 'Guwahati, Assam',
         experience: EXPERIENCE_YEARS[finalData.tutorExperience] ?? 1,
         classes: [finalData.tutorClasses || 'Class 9 - 12 (Board Prep)'],
@@ -318,6 +356,50 @@ function OnboardingFlow({ user, next, startAsTutor }) {
                     <div className="tutor-custom-form-block">
                       <h2 className="onboarding-question">Tell us about yourself</h2>
                       <form onSubmit={handleCustomNext} className="onboarding-input-grid">
+                        {/* REQUIRED PROFILE PHOTO */}
+                        <div className="onboarding-input-group">
+                          <label>Profile Photo *</label>
+                          <div className={`onboarding-photo-picker ${photoError ? 'has-error' : ''}`}>
+                            <div className="onboarding-photo-preview">
+                              {formData.tutorPhoto ? (
+                                <img
+                                  src={formData.tutorPhoto}
+                                  alt="Profile preview"
+                                  referrerPolicy="no-referrer"
+                                />
+                              ) : (
+                                <FaCamera size={22} aria-hidden="true" />
+                              )}
+                            </div>
+
+                            <div className="onboarding-photo-meta">
+                              <p className="onboarding-photo-title">
+                                {formData.tutorPhoto ? 'Photo added' : 'Upload a clear headshot'}
+                              </p>
+                              <p className="onboarding-photo-hint">
+                                JPG, PNG or WebP. Required so parents can recognize you.
+                              </p>
+                              <label className="onboarding-photo-btn">
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  onChange={handlePhotoChange}
+                                  disabled={photoUploading}
+                                  hidden
+                                />
+                                <span>
+                                  {photoUploading
+                                    ? 'Processing...'
+                                    : formData.tutorPhoto
+                                      ? 'Change photo'
+                                      : 'Choose photo'}
+                                </span>
+                              </label>
+                            </div>
+                          </div>
+                          {photoError && <p className="onboarding-photo-error">{photoError}</p>}
+                        </div>
+
                         <div className="onboarding-input-group">
                           <label>Full Name *</label>
                           <input 

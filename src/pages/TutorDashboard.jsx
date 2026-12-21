@@ -83,10 +83,16 @@ function VerificationStatus({ tutor }) {
           </ol>
         )}
 
-        <a href={helpUrl} target="_blank" rel="noopener noreferrer" className="verify-help-btn">
-          <FaWhatsapp size={18} />
-          <span>{rejected ? 'Message us on WhatsApp' : 'Questions? Chat with us'}</span>
-        </a>
+        <div className="verify-actions">
+          <Link to="/tutor/edit-profile" className="btn-edit-profile-action primary verify-edit-btn">
+            <FaPen size={13} />
+            <span>Edit my profile</span>
+          </Link>
+          <a href={helpUrl} target="_blank" rel="noopener noreferrer" className="verify-help-btn">
+            <FaWhatsapp size={18} />
+            <span>{rejected ? 'Message us on WhatsApp' : 'Questions? Chat with us'}</span>
+          </a>
+        </div>
       </div>
     </div>
   );

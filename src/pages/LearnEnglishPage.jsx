@@ -100,20 +100,20 @@ const FOCUS_PREVIEW = [
   {
     id: 'fluency',
     label: 'Fluency',
-    title: 'Speak without translating in your head',
-    detail: 'Guided 1-on-1 conversations, real-life scenarios, and gentle real-time corrections.',
+    icon: FaComments,
+    detail: 'Guided 1-on-1 conversations so you speak without translating in your head.',
   },
   {
     id: 'clarity',
     label: 'Pronunciation',
-    title: 'Sound clear and natural in every room',
-    detail: 'Targeted rhythm, stress, and sound practice tailored to learners from Assam and India.',
+    icon: FaMicrophoneLines,
+    detail: 'Targeted rhythm, stress, and sound practice to sound clear in every room.',
   },
   {
     id: 'writing',
     label: 'Writing',
-    title: 'Write crisp essays, answers, and emails',
-    detail: 'Clear grammar frameworks and feedback on real homework, mock papers, or work drafts.',
+    icon: FaPenNib,
+    detail: 'Clear grammar frameworks for crisp essays, exam answers, and work emails.',
   },
 ]
 
@@ -147,7 +147,6 @@ export default function LearnEnglishPage() {
   const { tutors, loading: tutorsLoading } = useVerifiedTutors();
 
   const [filter, setFilter] = useState('all');
-  const [previewId, setPreviewId] = useState('fluency');
 
   // Quick match enquiry state
   const [selectedProgram, setSelectedProgram] = useState(PROGRAMS[0].title);
@@ -174,8 +173,6 @@ export default function LearnEnglishPage() {
       );
     }).slice(0, 6);
   }, [tutors]);
-
-  const activePreview = FOCUS_PREVIEW.find((item) => item.id === previewId) || FOCUS_PREVIEW[0];
 
   const handleChooseProgram = (programTitle) => {
     setSelectedProgram(programTitle);
@@ -255,47 +252,42 @@ export default function LearnEnglishPage() {
             </div>
           </div>
 
-          {/* Original interactive focus preview card */}
+          {/* Clean editorial focus pillars card */}
           <div className="le-hero-panel" aria-label="Coaching focus areas">
             <div className="le-panel-top">
               <span className="le-panel-label">Tailored to your goal</span>
               <span className="le-panel-pill">1-on-1 Live</span>
             </div>
 
-            <div className="le-panel-tabs" role="tablist" aria-label="Skill focus">
-              {FOCUS_PREVIEW.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={previewId === item.id}
-                  className={`le-panel-tab ${previewId === item.id ? 'active' : ''}`}
-                  onClick={() => setPreviewId(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="le-pillar-list">
+              {FOCUS_PREVIEW.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.id} className="le-pillar-row">
+                    <div className="le-pillar-icon" aria-hidden="true">
+                      <Icon size={16} />
+                    </div>
+                    <div className="le-pillar-copy">
+                      <strong>{item.label}</strong>
+                      <p>{item.detail}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="le-panel-body">
-              <h3>{activePreview.title}</h3>
-              <p>{activePreview.detail}</p>
-            </div>
-
-            <div className="le-panel-footer">
+            <div className="le-panel-stats">
               <div className="le-panel-stat">
                 <strong>6</strong>
-                <span>Specialized tracks</span>
+                <span>Tracks</span>
               </div>
-              <div className="le-panel-divider" />
               <div className="le-panel-stat">
                 <strong>45 min</strong>
-                <span>Free trial demo</span>
+                <span>Free demo</span>
               </div>
-              <div className="le-panel-divider" />
               <div className="le-panel-stat">
                 <strong>Flexible</strong>
-                <span>Online or home</span>
+                <span>Online / Home</span>
               </div>
             </div>
           </div>

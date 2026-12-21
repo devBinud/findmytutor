@@ -8,9 +8,9 @@
   top: 0;
   z-index: 1000;
   width: 100%;
-  background: #FFFFFF;
-  border-bottom: 1px solid #E5E7EB;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
 }
 
 .top-bar-navy {
@@ -71,12 +71,52 @@
 .fmt-navbar {
   padding: 0.85rem 2rem;
   background: #FFFFFF;
-  transition: all 0.2s ease;
+  transition:
+    padding 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease,
+    backdrop-filter 0.3s ease;
 }
 
 .fmt-navbar.navbar-scrolled {
-  padding: 0.65rem 2rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  padding: 0.62rem 2rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px -12px rgba(2, 44, 34, 0.14);
+  animation: fmtNavReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fmtNavReveal {
+  from {
+    transform: translateY(-6px);
+    opacity: 0.88;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.top-bar-navy {
+  transition: max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.3s ease;
+  max-height: 44px;
+  overflow: hidden;
+}
+
+.fmt-header-wrapper.header-scrolled .top-bar-navy {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fmt-navbar,
+  .top-bar-navy {
+    transition: none;
+    animation: none;
+  }
 }
 
 .header-content {
@@ -106,7 +146,7 @@
   font-weight: 800;
   color: #044E3B;
   letter-spacing: -0.03em;
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
 }
 
 .brand-title .text-highlight {
@@ -623,7 +663,7 @@
   color: #044E3B;
   letter-spacing: -0.03em;
   margin-bottom: 1.25rem;
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
 }
 
 .tutorful-hero-desc {
@@ -1415,7 +1455,7 @@
 }
 
 .filter-header h3 {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.15rem;
   font-weight: 800;
   color: #0F172A;
@@ -1706,7 +1746,7 @@
 }
 
 .tutor-name-lg {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.3rem;
   font-weight: 800;
   color: #044E3B;
@@ -1784,7 +1824,7 @@
   font-size: 1.4rem;
   font-weight: 800;
   color: #044E3B;
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
 }
 
 .rate-unit {
@@ -3406,7 +3446,7 @@
   padding: 4.5rem 2rem 1rem;
   overflow: hidden;
   color: #044E3B;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .tutorful-footer-watermark {
@@ -3418,7 +3458,7 @@
   font-weight: 900;
   color: rgba(4, 78, 59, 0.12);
   letter-spacing: -0.04em;
-  font-family: 'Farro', 'Inter', system-ui, sans-serif;
+  font-family: var(--font-heading);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
@@ -3485,7 +3525,7 @@
   font-weight: 800;
   color: #044E3B;
   margin-bottom: 1.2rem;
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
 }
 
 .footer-col-title.sub-title {
@@ -3588,7 +3628,7 @@
 }
 
 .tutorful-statement-text {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.6vw, 2.25rem);
   font-weight: 800;
   line-height: 1.4;
@@ -3681,7 +3721,7 @@
 }
 
 .tutorful-green-title {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: clamp(1.65rem, 2.7vw, 2.45rem);
   font-weight: 800;
   line-height: 1.15;
@@ -3741,7 +3781,7 @@
 }
 
 .squircle-feature-title {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 500;
   color: #FFFFFF;
@@ -3792,7 +3832,7 @@
 }
 
 .cta-left h2 {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: 2.15rem;
   font-weight: 800;
   color: #FFFFFF;
@@ -3881,7 +3921,7 @@
 }
 
 .monetization-preview-card h3 {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.35rem;
   font-weight: 800;
   color: #044E3B;
@@ -3939,7 +3979,7 @@
 }
 
 .fee-step-price {
-  font-family: 'Farro', sans-serif;
+  font-family: var(--font-heading);
   font-weight: 800;
   font-size: 1.05rem;
   color: #059669;
@@ -3968,7 +4008,7 @@
 }
 
 .fee-step.paid .fee-step-price small {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   color: #92400E;
   margin-top: 0.3rem;
 }
@@ -4047,7 +4087,7 @@
 }
 
 .faq-question-title {
-  font-family: 'Farro', 'Inter', sans-serif;
+  font-family: var(--font-heading);
   font-size: 1.08rem;
   font-weight: 700;
   color: #044E3B;
@@ -4329,19 +4369,21 @@
 
 .category-card {
   align-items: flex-start;
-  padding: 1.15rem 1.2rem;
+  padding: 1.25rem 1.35rem;
   gap: 1rem;
+  border-radius: 16px;
 }
 
 /* Hover never moves the card itself (a moving card slips out from under the cursor and
-   flickers). Only the shadow, border and the icon inside animate. */
+   flickers). Only the shadow, tint and the icon inside animate. */
 .category-card {
   transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 .category-card:hover {
   transform: none;
-  box-shadow: 0 10px 24px -12px rgba(4, 78, 59, 0.28);
+  background-color: #F0FDF4;
+  box-shadow: 0 12px 26px -14px rgba(4, 78, 59, 0.24);
 }
 
 .category-card .cat-icon-wrapper {
@@ -4624,6 +4666,10 @@
 
   .fmt-navbar {
     padding: 0.75rem 1rem;
+  }
+
+  .fmt-navbar.navbar-scrolled {
+    padding: 0.58rem 1rem;
   }
 
   /* Hero */
@@ -5032,7 +5078,7 @@
   gap: 1rem;
   flex-wrap: wrap;
   background: #ECFDF5;
-  border: 1px solid #A7F3D0;
+  border: none;
   border-radius: 14px;
   padding: 0.95rem 1.15rem;
   margin-top: 0.5rem;

@@ -1,0 +1,551 @@
+/* ==========================================================
+   RICH TUTOR SEARCH CARD — FindMyTutor (Manrope + Emerald)
+   Shows photo, badges, experience, location, rating,
+   languages, bio, subjects, classes, qualifications & pricing
+   ========================================================== */
+
+.tutor-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.ft-card {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr) 216px;
+  gap: 1.4rem;
+  align-items: stretch;
+  background: #FFFFFF;
+  border: none;
+  border-radius: 22px;
+  padding: 1.35rem;
+  box-shadow:
+    0 10px 30px -14px rgba(2, 44, 34, 0.1),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  min-width: 0;
+}
+
+.ft-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 22px 44px -18px rgba(2, 44, 34, 0.18),
+    0 6px 14px -4px rgba(15, 23, 42, 0.05);
+}
+
+/* ---------------- Photo ---------------- */
+
+.ft-card-media {
+  display: flex;
+  align-items: flex-start;
+}
+
+.ft-card-photo-link {
+  display: block;
+  width: 152px;
+  height: 152px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ECFDF5;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.ft-card-avatar {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 18px !important;
+  object-fit: cover;
+  font-size: 2.2rem !important;
+}
+
+/* ---------------- Details Column ---------------- */
+
+.ft-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.ft-card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.ft-card-name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #022C22;
+  line-height: 1.2;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-card-name:hover {
+  color: #047857;
+}
+
+.ft-verified-check {
+  color: #10B981;
+  flex-shrink: 0;
+}
+
+/* Badges row */
+.ft-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+}
+
+.ft-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.62rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.ft-pill-verified {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.ft-pill-mode {
+  background: #F1F5F9;
+  color: #334155;
+}
+
+.ft-pill-exp {
+  background: #EEF2FF;
+  color: #4338CA;
+}
+
+.ft-pill-demo {
+  background: #FFFBEB;
+  color: #B45309;
+}
+
+/* Meta info row */
+.ft-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.95rem;
+  font-size: 0.84rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.ft-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ft-meta-item svg {
+  color: #64748B;
+  flex-shrink: 0;
+}
+
+.ft-meta-rating {
+  color: #0F172A;
+  font-weight: 600;
+}
+
+.ft-meta-rating svg {
+  color: #F59E0B;
+}
+
+.ft-meta-rating span {
+  color: #64748B;
+  font-weight: 500;
+}
+
+/* Languages line */
+.ft-lang-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.84rem;
+  color: #475569;
+}
+
+.ft-lang-row svg {
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.ft-lang-row strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+
+/* Bio headline */
+.ft-card-bio {
+  margin: 0.05rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.48;
+  color: #1E293B;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Tagged detail rows (Subjects / Teaches / Qualifications) */
+.ft-tags-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #64748B;
+}
+
+.ft-tags-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: #64748B;
+  padding-top: 0.22rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ft-tags-label svg {
+  color: #94A3B8;
+}
+
+.ft-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ft-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.62rem;
+  border-radius: 9999px;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ft-tag-primary {
+  background: #ECFDF5;
+  color: #047857;
+}
+
+.ft-tag-class {
+  background: #F0FDF4;
+  color: #065F46;
+}
+
+.ft-tag-qual {
+  background: #F8FAFC;
+  color: #475569;
+}
+
+.ft-tag-more {
+  background: #E2E8F0;
+  color: #475569;
+}
+
+/* ---------------- Pricing & Actions Column ---------------- */
+
+.ft-card-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-left: 1.35rem;
+  border-left: 1px dashed #E2E8F0;
+  min-width: 0;
+}
+
+.ft-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.ft-price-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.ft-price-main {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #022C22;
+  line-height: 1.15;
+}
+
+.ft-price-unit {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #64748B;
+}
+
+.ft-price-sub {
+  margin-top: 0.28rem;
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 0.16rem 0.55rem;
+  border-radius: 9999px;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ft-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ft-primary-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.ft-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  white-space: nowrap;
+}
+
+.ft-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ft-btn-profile {
+  flex: 1;
+  background: #044E3B;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -6px rgba(4, 78, 59, 0.45);
+}
+
+.ft-btn-profile:hover {
+  background: #065F46;
+  color: #FFFFFF;
+}
+
+.ft-btn-share {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #F1F5F9;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.ft-btn-share:hover {
+  background: #ECFDF5;
+  color: #044E3B;
+}
+
+.ft-btn-demo {
+  width: 100%;
+  background: #ECFDF5;
+  color: #044E3B;
+}
+
+.ft-btn-demo:hover {
+  background: #D1FAE5;
+  color: #022C22;
+}
+
+/* ---------------- Responsive ---------------- */
+
+@media (max-width: 1080px) {
+  .ft-card {
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 1.15rem;
+  }
+
+  .ft-card-photo-link {
+    width: 120px;
+    height: 120px;
+  }
+
+  .ft-card-aside {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 0;
+    padding-top: 1rem;
+    border-left: none;
+    border-top: 1px dashed #E2E8F0;
+  }
+
+  .ft-card-actions {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .ft-btn-demo {
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .ft-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    grid-template-areas:
+      "photo head"
+      "badges badges"
+      "meta meta"
+      "langs langs"
+      "bio bio"
+      "tags tags"
+      "aside aside";
+    column-gap: 0.85rem;
+    row-gap: 0.65rem;
+    padding: 1.05rem;
+    border-radius: 18px;
+  }
+
+  .ft-card-media {
+    grid-area: photo;
+  }
+
+  .ft-card-photo-link {
+    width: 76px;
+    height: 76px;
+    border-radius: 14px;
+  }
+
+  .ft-card-avatar {
+    border-radius: 14px !important;
+    font-size: 1.35rem !important;
+  }
+
+  .ft-card-body {
+    display: contents;
+  }
+
+  .ft-card-name-row {
+    grid-area: head;
+    align-self: center;
+  }
+
+  .ft-card-name {
+    font-size: 1.15rem;
+    white-space: normal;
+  }
+
+  .ft-badges-row {
+    grid-area: badges;
+  }
+
+  .ft-meta-row {
+    grid-area: meta;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .ft-lang-row {
+    grid-area: langs;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .ft-card-bio {
+    grid-area: bio;
+    font-size: 0.86rem;
+  }
+
+  .ft-tags-wrapper {
+    grid-area: tags;
+    display: flex;
+    flex-direction: column;
+    gap: 0.48rem;
+  }
+
+  .ft-card-aside {
+    grid-area: aside;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .ft-price-block {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+  }
+
+  .ft-price-eyebrow {
+    width: 100%;
+  }
+
+  .ft-price-main {
+    font-size: 1.45rem;
+  }
+
+  .ft-price-sub {
+    margin-top: 0;
+    margin-left: auto;
+    align-self: center;
+  }
+
+  .ft-card-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .ft-btn-demo {
+    width: 100%;
+  }
+}
+
+.ft-tags-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}

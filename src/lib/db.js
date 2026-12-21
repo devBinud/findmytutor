@@ -240,6 +240,14 @@ export async function updateTutorProfile(tutorId, fields) {
   await updateDoc(doc(db, 'tutors', tutorId), { ...clean, updatedAt: serverTimestamp() });
 }
 
+// Updates a tutor's private account name/phone in users/{uid} (role stays unchanged, allowed by rules).
+export async function updateTutorAccountDetails(userId, { name, phone }) {
+  const data = { updatedAt: serverTimestamp() };
+  if (typeof name === 'string') data.name = name.trim();
+  if (typeof phone === 'string') data.phone = phone.trim();
+  await updateDoc(doc(db, 'users', userId), data);
+}
+
 // Admin only (enforced by rules).
 // Admin only. Removes a person's account record and, if they have one, their tutor profile,
 // in one batch. Their Firebase Auth login cannot be removed from the browser: if they sign

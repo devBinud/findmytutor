@@ -1,21 +1,39 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { 
-  FaMagnifyingGlass, 
-  FaStar, 
-  FaCircleCheck, 
-  FaLocationDot, 
+import {
+  FaMagnifyingGlass,
+  FaStar,
+  FaCircleCheck,
+  FaLocationDot,
   FaFilter,
   FaArrowRotateLeft,
   FaCheck,
   FaSliders,
-  FaXmark
+  FaXmark,
+  FaArrowRight,
+  FaAward,
+  FaBookOpen,
+  FaClock,
+  FaGlobe,
+  FaGraduationCap,
+  FaLaptop,
+  FaShareNodes,
+  FaUserGroup,
 } from 'react-icons/fa6'
+import { toast } from 'sonner'
 import { useVerifiedTutors } from '../lib/hooks'
 import { tutorRating } from '../lib/db'
 import Avatar from '../components/Avatar'
 import { LoadingState } from '../components/PageState'
 import { useSeo, breadcrumbJsonLd } from '../lib/seo'
+import './TutorCard.css'
+
+const MAX_VISIBLE_CHIPS = 4;
+
+function formatINR(value) {
+  const num = Number(value) || 0;
+  return `₹${num.toLocaleString('en-IN')}`;
+}
 
 export default function TutorSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -71,6 +89,20 @@ export default function TutorSearchPage() {
 
   const activeFilterCount = [subjectFilter, modeFilter, maxPrice !== 1000, freeDemoOnly, locationQuery].filter(Boolean).length;
 
+  const handleShare = async (tutor) => {
+    const url = `${window.location.origin}/tutor/${tutor.id}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${tutor.name} – FindMyTutor`, url });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        toast.success('Profile link copied');
+      }
+    } catch {
+      // User cancelled share sheet
+    }
+  };
+
   // Reset Filters
   const handleReset = () => {
     setSubjectFilter('');
@@ -86,7 +118,7 @@ export default function TutorSearchPage() {
     return tutors.filter((tutor) => {
       // Subject match
       if (subjectFilter) {
-        const matchesSubject = (tutor.subjects || []).some(sub => 
+        const matchesSubject = (tutor.subjects || []).some(sub =>
           sub.toLowerCase().includes(subjectFilter.toLowerCase())
         ) || (tutor.title || '').toLowerCase().includes(subjectFilter.toLowerCase());
         if (!matchesSubject) return false;
@@ -154,9 +186,9 @@ export default function TutorSearchPage() {
             <label className="filter-label">Subject / Skill</label>
             <div className="filter-input-wrapper">
               <FaMagnifyingGlass className="input-adornment-icon" />
-              <input 
-                type="text" 
-                className="filter-input" 
+              <input
+                type="text"
+                className="filter-input"
                 placeholder="e.g. Math, Physics, Python"
                 value={subjectFilter}
                 onChange={(e) => setSubjectFilter(e.target.value)}
@@ -173,7 +205,7 @@ export default function TutorSearchPage() {
                 { val: 'Offline', label: 'Offline' },
                 { val: 'Both', label: 'Both' }
               ].map((m) => (
-                <button 
+                <button
                   key={m.val}
                   type="button"
                   className={`pill-btn ${modeFilter === m.val ? 'active' : ''}`}
@@ -191,10 +223,10 @@ export default function TutorSearchPage() {
               <span className="price-val-label">₹{maxPrice} / hr</span>
             </div>
             <div className="range-slider-wrapper">
-              <input 
-                type="range" 
-                min="300" 
-                max="1500" 
+              <input
+                type="range"
+                min="300"
+                max="1500"
                 step="50"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -214,9 +246,9 @@ export default function TutorSearchPage() {
             <label className="filter-label">City / Location</label>
             <div className="filter-input-wrapper">
               <FaLocationDot className="input-adornment-icon" />
-              <input 
-                type="text" 
-                className="filter-input" 
+              <input
+                type="text"
+                className="filter-input"
                 placeholder="e.g. Guwahati, Dibrugarh"
                 value={locationQuery}
                 onChange={(e) => setLocationQuery(e.target.value)}
@@ -231,9 +263,9 @@ export default function TutorSearchPage() {
                 <span className="demo-toggle-desc">Tutors offering free 45-min demo</span>
               </div>
               <div className="custom-toggle-switch">
-                <input 
+                <input
                   id="freeDemoCheckbox"
-                  type="checkbox" 
+                  type="checkbox"
                   checked={freeDemoOnly}
                   onChange={(e) => setFreeDemoOnly(e.target.checked)}
                 />
@@ -287,72 +319,179 @@ export default function TutorSearchPage() {
             </div>
           ) : (
             <div className="tutor-results-list">
-              {filteredTutors.map((tutor) => (
-                <div key={tutor.id} className="tutor-search-card horizontal">
-                  <div className="card-left-col">
-                    <Avatar src={tutor.photo} name={tutor.name} className="tutor-avatar-lg" />
-                  </div>
+              {filteredTutors.map((tutor) => {
+                const rating = tutorRating(tutor);
+                const expYears = Number(tutor.experience) || 0;
+                const mode = tutor.teachingMode || 'Both';
+                const showsOnline = mode === 'Online' || mode === 'Both';
+                const showsOffline = mode === 'Offline' || mode === 'Both';
+                const subjects = (tutor.subjects || []).filter(Boolean);
+                const classes = (tutor.classes || []).filter(Boolean);
+                const quals = (tutor.qualifications || []).filter(Boolean);
+                const languages = (tutor.languages || []).filter(Boolean);
+                const hasMonthly = Number(tutor.monthlyPrice) > 0;
+                const visibleSubjects = subjects.slice(0, MAX_VISIBLE_CHIPS);
+                const extraSubjects = Math.max(0, subjects.length - visibleSubjects.length);
+                const visibleClasses = classes.slice(0, MAX_VISIBLE_CHIPS);
+                const extraClasses = Math.max(0, classes.length - visibleClasses.length);
 
-                  <div className="card-middle-col">
-                    <div className="tutor-header">
-                      <div>
-                        <div className="tutor-title-row">
-                          <h2 className="tutor-name-lg">{tutor.name}</h2>
-                          {tutor.verificationStatus === 'Verified' && (
-                            <span className="verified-badge-inline" title="Verified Tutor">
-                              <FaCircleCheck size={12} color="#10B981" /> Verified
-                            </span>
+                return (
+                  <article key={tutor.id} className="ft-card">
+                    {/* Photo */}
+                    <div className="ft-card-media">
+                      <Link to={`/tutor/${tutor.id}`} className="ft-card-photo-link" aria-label={`View ${tutor.name}'s profile`}>
+                        <Avatar src={tutor.photo} name={tutor.name} className="ft-card-avatar" />
+                      </Link>
+                    </div>
+
+                    {/* Details */}
+                    <div className="ft-card-body">
+                      <div className="ft-card-name-row">
+                        <Link to={`/tutor/${tutor.id}`} className="ft-card-name">
+                          {tutor.name}
+                        </Link>
+                        {tutor.verificationStatus === 'Verified' && (
+                          <FaCircleCheck size={16} className="ft-verified-check" title="Verified Tutor" aria-label="Verified" />
+                        )}
+                      </div>
+
+                      <div className="ft-badges-row">
+                        {tutor.verificationStatus === 'Verified' && (
+                          <span className="ft-pill ft-pill-verified">
+                            <FaCheck size={10} /> Verified
+                          </span>
+                        )}
+                        {showsOnline && (
+                          <span className="ft-pill ft-pill-mode">
+                            <FaLaptop size={10} /> Online
+                          </span>
+                        )}
+                        {showsOffline && (
+                          <span className="ft-pill ft-pill-mode">
+                            <FaUserGroup size={10} /> In-person
+                          </span>
+                        )}
+                        {expYears >= 3 && (
+                          <span className="ft-pill ft-pill-exp">
+                            <FaAward size={10} /> Experienced
+                          </span>
+                        )}
+                        {tutor.freeDemo && (
+                          <span className="ft-pill ft-pill-demo">
+                            <FaStar size={10} /> Free demo
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="ft-meta-row">
+                        {tutor.title && (
+                          <span className="ft-meta-item">
+                            <FaBookOpen size={12} /> {tutor.title}
+                          </span>
+                        )}
+                        <span className="ft-meta-item">
+                          <FaClock size={12} /> {expYears > 0 ? `${expYears} ${expYears === 1 ? 'year' : 'years'} exp` : 'Fresher'}
+                        </span>
+                        {tutor.location && (
+                          <span className="ft-meta-item">
+                            <FaLocationDot size={12} /> {tutor.location}
+                          </span>
+                        )}
+                        <span className="ft-meta-item ft-meta-rating">
+                          <FaStar size={12} /> {rating.label} <span>({rating.count})</span>
+                        </span>
+                      </div>
+
+                      {languages.length > 0 && (
+                        <div className="ft-lang-row">
+                          <FaGlobe size={12} />
+                          <span>Speaks <strong>{languages.join(', ')}</strong></span>
+                        </div>
+                      )}
+
+                      {tutor.bio && (
+                        <p className="ft-card-bio">{tutor.bio}</p>
+                      )}
+
+                      {(subjects.length > 0 || classes.length > 0 || quals.length > 0) && (
+                        <div className="ft-tags-wrapper">
+                          {subjects.length > 0 && (
+                            <div className="ft-tags-group">
+                              <span className="ft-tags-label"><FaBookOpen size={11} /> Subjects:</span>
+                              <div className="ft-tags-list">
+                                {visibleSubjects.map((sub, i) => (
+                                  <span key={sub} className={`ft-tag ${i === 0 ? 'ft-tag-primary' : ''}`}>{sub}</span>
+                                ))}
+                                {extraSubjects > 0 && <span className="ft-tag ft-tag-more">+{extraSubjects}</span>}
+                              </div>
+                            </div>
+                          )}
+
+                          {classes.length > 0 && (
+                            <div className="ft-tags-group">
+                              <span className="ft-tags-label"><FaGraduationCap size={12} /> Teaches:</span>
+                              <div className="ft-tags-list">
+                                {visibleClasses.map((cls) => (
+                                  <span key={cls} className="ft-tag ft-tag-class">{cls}</span>
+                                ))}
+                                {extraClasses > 0 && <span className="ft-tag ft-tag-more">+{extraClasses}</span>}
+                              </div>
+                            </div>
+                          )}
+
+                          {quals.length > 0 && (
+                            <div className="ft-tags-group">
+                              <span className="ft-tags-label"><FaAward size={11} /> Degree:</span>
+                              <div className="ft-tags-list">
+                                {quals.map((q) => (
+                                  <span key={q} className="ft-tag ft-tag-qual">{q}</span>
+                                ))}
+                              </div>
+                            </div>
                           )}
                         </div>
-                        <p className="tutor-sub-title">{tutor.title}</p>
+                      )}
+                    </div>
+
+                    {/* Pricing & Actions */}
+                    <div className="ft-card-aside">
+                      <div className="ft-price-block">
+                        <span className="ft-price-eyebrow">Starting from</span>
+                        <span className="ft-price-main">
+                          {formatINR(hasMonthly ? tutor.monthlyPrice : tutor.hourlyPrice)}
+                        </span>
+                        <span className="ft-price-unit">
+                          {hasMonthly ? 'per month' : 'per hour'}
+                        </span>
+                        {hasMonthly && Number(tutor.hourlyPrice) > 0 && (
+                          <span className="ft-price-sub">{formatINR(tutor.hourlyPrice)} / hr</span>
+                        )}
                       </div>
-                      <div className="rating-pill">
-                        <FaStar style={{ color: '#F59E0B', marginRight: '4px' }} />
-                        <strong>{tutorRating(tutor).label}</strong> ({tutor.reviewCount || 0} reviews)
+
+                      <div className="ft-card-actions">
+                        <div className="ft-primary-action-row">
+                          <Link to={`/tutor/${tutor.id}`} className="ft-btn ft-btn-profile">
+                            <span>See profile</span>
+                            <FaArrowRight size={12} />
+                          </Link>
+                          <button
+                            type="button"
+                            className="ft-btn-share"
+                            onClick={() => handleShare(tutor)}
+                            aria-label={`Share ${tutor.name}'s profile`}
+                            title="Share profile"
+                          >
+                            <FaShareNodes size={13} />
+                          </button>
+                        </div>
+                        <Link to={`/book-demo/${tutor.id}`} className="ft-btn ft-btn-demo">
+                          Book free demo
+                        </Link>
                       </div>
                     </div>
-
-                    <div className="meta-info-row">
-                      <span className="meta-item"><FaLocationDot /> {tutor.location}</span>
-                      <span className="meta-sep">•</span>
-                      <span className="meta-item">{tutor.experience} Yrs Experience</span>
-                      <span className="meta-sep">•</span>
-                      <span className="meta-item highlight-mode">{tutor.teachingMode}</span>
-                    </div>
-
-                    <p className="tutor-bio-snippet">{tutor.bio}</p>
-
-                    <div className="qualifications-chips">
-                      {(tutor.qualifications || []).map((q, i) => (
-                        <span key={i} className="qual-chip"><FaCheck size={10} color="#10B981" /> {q}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="card-right-col">
-                    <div className="price-display-box">
-                      <div>
-                        <span className="hourly-rate">₹{tutor.hourlyPrice}</span>
-                        <span className="rate-unit">/ hr</span>
-                      </div>
-                      <span className="monthly-rate">₹{tutor.monthlyPrice} / mo</span>
-                    </div>
-
-                    {tutor.freeDemo && (
-                      <span className="demo-available-badge">✓ Free Demo Class</span>
-                    )}
-
-                    <div className="card-action-btns">
-                      <Link to={`/book-demo/${tutor.id}`} className="btn-primary btn-full">
-                        Book Free Demo
-                      </Link>
-                      <Link to={`/tutor/${tutor.id}`} className="btn-secondary btn-full">
-                        View Profile
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                  </article>
+                );
+              })}
 
               <div className="find-help-banner">
                 <span>Can&apos;t find the right tutor? Tell us what you need and our team will help match one.</span>

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
-import { FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaXmark, FaMagnifyingGlass, FaUser, FaArrowRightFromBracket, FaChevronDown, FaShieldHalved, FaChalkboardUser, FaCalendarCheck, FaCommentDots } from 'react-icons/fa6'
+import { FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaXmark, FaMagnifyingGlass, FaUser, FaArrowRightFromBracket, FaChevronDown, FaShieldHalved, FaChalkboardUser, FaCalendarCheck, FaCommentDots, FaPen } from 'react-icons/fa6'
 import { FiMenu } from 'react-icons/fi'
 import { logoutUser } from '../firebase'
 import { useAuth } from '../context/AuthContext'
@@ -35,9 +35,9 @@ export default function Navbar() {
     const handleScroll = () => {
       // While the drawer pins the page, scrollY reads 0: keep the header as it was.
       if (document.body.classList.contains('drawer-open')) return;
-      if (window.scrollY > 40) {
+      if (window.scrollY > 48) {
         setScrolled(true);
-      } else {
+      } else if (window.scrollY < 16) {
         setScrolled(false);
       }
     };
@@ -104,11 +104,11 @@ export default function Navbar() {
     : isAdmin
       ? [{ to: '/admin', label: 'Admin Portal', icon: FaShieldHalved }]
       : isTutor
-        ? [{ to: '/tutor/dashboard', label: 'Tutor Dashboard', icon: FaChalkboardUser }, { to: '/chat', label: 'Messages', icon: FaCommentDots }]
+        ? [{ to: '/tutor/dashboard', label: 'Tutor Dashboard', icon: FaChalkboardUser }, { to: '/tutor/edit-profile', label: 'Edit Profile', icon: FaPen }, { to: '/chat', label: 'Messages', icon: FaCommentDots }]
         : [{ to: '/my-bookings', label: 'My Bookings', icon: FaCalendarCheck }, { to: '/chat', label: 'Messages', icon: FaCommentDots }];
 
   return (
-    <header className="fmt-header-wrapper">
+    <header className={`fmt-header-wrapper ${scrolled ? 'header-scrolled' : ''}`}>
       {/* Clean Top Bar */}
       <div className="top-bar-navy">
         <div className="top-bar-container">
@@ -172,11 +172,6 @@ export default function Navbar() {
             <li>
               <NavLink to="/faqs" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
                 How it works
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/tutors?category=Extracurricular" className={({ isActive }) => (isActive ? "nav-link active" : "nav-link")}>
-                Extra curricular class
               </NavLink>
             </li>
           </ul>
@@ -310,11 +305,6 @@ export default function Navbar() {
             <li>
               <NavLink to="/faqs" className={({ isActive }) => (isActive ? "drawer-nav-link active" : "drawer-nav-link")} onClick={() => setMobileMenuOpen(false)}>
                 How it works
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/tutors?category=Extracurricular" className={({ isActive }) => (isActive ? "drawer-nav-link active" : "drawer-nav-link")} onClick={() => setMobileMenuOpen(false)}>
-                Extra curricular class
               </NavLink>
             </li>
             {isLoggedIn && accountLinks.map(({ to, label }) => (

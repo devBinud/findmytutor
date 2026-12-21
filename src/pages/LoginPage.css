@@ -12,7 +12,7 @@
   justify-content: space-between;
   padding: 2.5rem 1.5rem 2rem 1.5rem;
   box-sizing: border-box;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Brand Header */
@@ -41,7 +41,7 @@
   font-weight: 800;
   color: #034E3B;
   letter-spacing: -0.04em;
-  font-family: 'Farro', sans-serif, system-ui;
+  font-family: var(--font-heading);
 }
 
 .tutorful-login-brand-text span {

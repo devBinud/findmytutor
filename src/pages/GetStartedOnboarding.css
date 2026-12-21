@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Header Top Bar */
@@ -41,7 +41,7 @@
   font-weight: 800;
   color: #034E3B;
   letter-spacing: -0.04em;
-  font-family: 'Farro', sans-serif, system-ui;
+  font-family: var(--font-heading);
 }
 
 .onboarding-brand-name span {
@@ -372,5 +372,102 @@
 @media (max-width: 640px) {
   .onboarding-options-list.onboarding-options-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Required tutor profile photo picker */
+.onboarding-photo-picker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1.5px dashed #CBD5E1;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.onboarding-photo-picker.has-error {
+  border-color: #DC2626;
+  background: #FEF2F2;
+}
+
+.onboarding-photo-preview {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #ECFDF5;
+  color: #044E3B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 3px 10px rgba(4, 78, 59, 0.14);
+}
+
+.onboarding-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.onboarding-photo-meta {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.onboarding-photo-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #044E3B;
+}
+
+.onboarding-photo-hint {
+  margin: 0.15rem 0 0.55rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #64748B;
+}
+
+.onboarding-photo-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.38rem 0.85rem;
+  border-radius: 9999px;
+  background: #044E3B;
+  color: #FFFFFF !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0 !important;
+  transition: background 0.16s ease;
+}
+
+.onboarding-photo-btn:hover {
+  background: #065F46;
+}
+
+.onboarding-photo-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #DC2626;
+  text-align: left;
+}
+
+@media (max-width: 480px) {
+  .onboarding-photo-picker {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .onboarding-photo-meta,
+  .onboarding-photo-error {
+    text-align: center;
   }
 }
