@@ -2,9 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   FaMagnifyingGlass,
-  FaStar,
   FaCircleCheck,
-  FaLocationDot,
   FaChalkboardUser,
   FaCalendarCheck,
   FaCommentDots,
@@ -29,8 +27,7 @@ import {
 } from 'react-icons/fa6'
 import { SUBJECT_CATEGORIES, tutorInCategory } from '../lib/subjects'
 import { useVerifiedTutors } from '../lib/hooks'
-import { tutorRating } from '../lib/db'
-import Avatar from '../components/Avatar'
+import TutorCard from '../components/TutorCard'
 import { FadeUp, StaggerContainer, StaggerItem } from '../components/Animated'
 import heroRightImg from '../assets/hero_rightside.jpg'
 import { useSeo, DEFAULT_DESCRIPTION, SITE_URL } from '../lib/seo'
@@ -253,66 +250,10 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <StaggerContainer className="tutor-cards-grid">
+            <StaggerContainer className="tutor-results-list">
               {tutors.slice(0, 3).map((tutor) => (
-                <StaggerItem key={tutor.id} className="tutor-search-card">
-                  <div className="card-top-header">
-                    <div className="tutor-avatar-wrapper">
-                      <Avatar src={tutor.photo} name={tutor.name} className="tutor-avatar" />
-                    </div>
-                    <div className="tutor-main-info">
-                      <div className="tutor-title-row">
-                        <h3 className="tutor-name">{tutor.name}</h3>
-                        {tutor.verificationStatus === 'Verified' && (
-                          <span className="verified-badge-inline" title="Verified Tutor">
-                            <FaCircleCheck size={12} color="#10B981" /> Verified
-                          </span>
-                        )}
-                      </div>
-                      <p className="tutor-subject-title">{tutor.title}</p>
-                      <div className="rating-location-row">
-                        <span className="tutor-rating">
-                          <FaStar style={{ color: '#F59E0B', marginRight: '4px' }} />
-                          {tutorRating(tutor).label} <span className="review-count">({tutor.reviewCount || 0})</span>
-                        </span>
-                        <span className="bullet-dot">•</span>
-                        <span className="tutor-experience">{tutor.experience} Yrs Exp</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="card-body">
-                    <div className="info-chip-group">
-                      <span className="info-chip chip-location">
-                        <FaLocationDot style={{ marginRight: '4px' }} /> {tutor.location}
-                      </span>
-                      <span className="info-chip chip-mode">
-                        {tutor.teachingMode} Mode
-                      </span>
-                    </div>
-
-                    <div className="subjects-tags-row">
-                      {(tutor.subjects || []).map((sub, i) => (
-                        <span key={i} className="subject-tag">{sub}</span>
-                      ))}
-                    </div>
-
-                    <p className="tutor-bio-snippet">{tutor.bio}</p>
-                  </div>
-
-                  <div className="card-footer">
-                    <div className="pricing-box">
-                      <span className="price-val">₹{tutor.hourlyPrice}</span>
-                      <span className="price-unit">/ hour</span>
-                      {tutor.freeDemo && <span className="free-demo-pill">✓ Free Demo</span>}
-                    </div>
-
-                    <div className="card-actions">
-                      <Link to={`/book-demo/${tutor.id}`} className="btn-primary btn-sm">
-                        Book Demo
-                      </Link>
-                    </div>
-                  </div>
+                <StaggerItem key={tutor.id}>
+                  <TutorCard tutor={tutor} />
                 </StaggerItem>
               ))}
             </StaggerContainer>

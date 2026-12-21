@@ -80,9 +80,7 @@
 
 .fmt-navbar.navbar-scrolled {
   padding: 0.62rem 2rem;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #FFFFFF;
   box-shadow: 0 12px 32px -12px rgba(2, 44, 34, 0.14);
   animation: fmtNavReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -139,6 +137,7 @@
   width: auto;
   object-fit: contain;
   display: block;
+  mix-blend-mode: multiply;
 }
 
 .brand-title {

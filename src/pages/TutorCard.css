@@ -22,15 +22,7 @@
   box-shadow:
     0 10px 30px -14px rgba(2, 44, 34, 0.1),
     0 2px 6px rgba(15, 23, 42, 0.03);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
   min-width: 0;
-}
-
-.ft-card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 22px 44px -18px rgba(2, 44, 34, 0.18),
-    0 6px 14px -4px rgba(15, 23, 42, 0.05);
 }
 
 /* ---------------- Photo ---------------- */
