@@ -214,12 +214,11 @@
   padding: 0.82rem 0.9rem;
   border-radius: 16px;
   background: #F8FAFC;
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition: background-color 0.18s ease;
 }
 
 .le-pillar-row:hover {
   background: #ECFDF5;
-  transform: translateX(3px);
 }
 
 .le-pillar-icon {

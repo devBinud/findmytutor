@@ -140,11 +140,7 @@ export default function HomePage() {
                 <span className="inline-icon-pill pill-purple">
                   <FaAward />
                 </span>{' '}
-                hand-picked and highly-qualified tutors.{' '}
-                <span className="inline-avatar-stack">
-                  <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80" alt="Tutor avatar" />
-                  <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&auto=format&fit=crop&q=80" alt="Tutor avatar" />
-                </span>
+                hand-picked and highly-qualified tutors.
               </span>{' '}
               <span className="statement-muted">
                 And help your child get the exam results they deserve.{' '}
