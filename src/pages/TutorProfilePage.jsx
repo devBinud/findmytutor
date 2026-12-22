@@ -10,12 +10,15 @@ import {
   FaLanguage,
   FaArrowLeft,
   FaArrowRight,
-  FaCalendarCheck
+  FaCalendarCheck,
+  FaPlay,
+  FaArrowUpRightFromSquare,
 } from 'react-icons/fa6'
 import { toast } from 'sonner'
 import { useAuth } from '../context/AuthContext'
 import { useTutor, useSlotHolds } from '../lib/hooks'
 import { openSlotsByDay, getWeeklyHours, summarizeHours, formatSlot, demoMinutes } from '../lib/schedule'
+import { getYouTubeEmbedUrl, normalizeVideoUrl } from '../lib/video'
 import {
   subscribeTutorReviews, getParentBookingsForTutor, submitReview, tutorRating, formatDate,
   REVIEWABLE_STATUSES, VERIFICATION,
@@ -246,6 +249,37 @@ export default function TutorProfilePage() {
               <h2 className="section-heading">About & Teaching Philosophy</h2>
               <p className="bio-paragraph">{tutor.bio}</p>
             </div>
+
+            {tutor.demoVideoUrl && (() => {
+              const safeUrl = normalizeVideoUrl(tutor.demoVideoUrl);
+              const embedUrl = getYouTubeEmbedUrl(safeUrl);
+              return (
+                <div className="profile-section">
+                  <h2 className="section-heading"><FaPlay size={16} style={{ marginRight: '8px', color: '#044E3B' }} /> Demo / Intro Video</h2>
+                  {embedUrl ? (
+                    <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, overflow: 'hidden', borderRadius: 16, background: '#0F172A' }}>
+                      <iframe
+                        src={embedUrl}
+                        title={`${tutor.name} demo video`}
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      />
+                    </div>
+                  ) : (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                    >
+                      <FaPlay size={12} /> Watch demo video <FaArrowUpRightFromSquare size={11} />
+                    </a>
+                  )}
+                </div>
+              );
+            })()}
 
             {tutor.qualifications?.length > 0 && (
               <div className="profile-section">

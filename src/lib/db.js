@@ -186,7 +186,7 @@ export function subscribeAllUsers(onData, onError) {
 export const TUTOR_EDITABLE_FIELDS = [
   'name', 'title', 'photo', 'location', 'experience', 'classes', 'subjects', 'qualifications',
   'achievements', 'bio', 'teachingMode', 'hourlyPrice', 'monthlyPrice', 'freeDemo', 'demoDuration',
-  'availableSlots', 'weeklyHours', 'languages',
+  'demoVideoUrl', 'availableSlots', 'weeklyHours', 'languages',
 ];
 
 // New tutors always start as Pending: the Verified badge is only given by an admin after checks.
@@ -248,15 +248,66 @@ export async function updateTutorAccountDetails(userId, { name, phone }) {
   await updateDoc(doc(db, 'users', userId), data);
 }
 
-// Admin only (enforced by rules).
-// Admin only. Removes a person's account record and, if they have one, their tutor profile,
-// in one batch. Their Firebase Auth login cannot be removed from the browser: if they sign
-// in again they get a fresh "pending" record. Bookings, reviews and requirements are kept.
+// Helper: delete an array of DocumentReferences safely within Firestore's 500-op batch limit.
+async function deleteRefsInBatches(refs) {
+  const unique = new Map();
+  refs.forEach((ref) => {
+    if (ref?.path) unique.set(ref.path, ref);
+  });
+  const list = Array.from(unique.values());
+  const CHUNK = 400;
+  for (let i = 0; i < list.length; i += CHUNK) {
+    const batch = writeBatch(db);
+    list.slice(i, i + CHUNK).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+}
+
+// Admin only (enforced by firestore.rules). Removes the user's account, tutor profile (if any),
+// and their associated bookings, booking contacts, slot holds, reviews, and requirements.
+// Note: Firebase Auth login credentials cannot be deleted from browser code (requires Admin SDK
+// or Firebase Console -> Authentication).
 export async function deleteUserAccount(userId) {
-  const batch = writeBatch(db);
-  batch.delete(doc(db, 'users', userId));
-  batch.delete(doc(db, 'tutors', userId));
-  await batch.commit();
+  const refs = [doc(db, 'users', userId), doc(db, 'tutors', userId)];
+
+  const [asParent, asTutor, reviewsBy, reviewsFor, reqs] = await Promise.all([
+    getDocs(query(collection(db, 'bookings'), where('parentUid', '==', userId))),
+    getDocs(query(collection(db, 'bookings'), where('tutorId', '==', userId))),
+    getDocs(query(collection(db, 'reviews'), where('authorUid', '==', userId))),
+    getDocs(query(collection(db, 'reviews'), where('tutorId', '==', userId))),
+    getDocs(query(collection(db, 'requirements'), where('parentUid', '==', userId))),
+  ]);
+
+  const seenBookings = new Set();
+  [...asParent.docs, ...asTutor.docs].forEach((snap) => {
+    if (seenBookings.has(snap.id)) return;
+    seenBookings.add(snap.id);
+    const data = snap.data();
+    refs.push(snap.ref);
+    refs.push(doc(db, 'bookingContacts', snap.id));
+    refs.push(doc(db, 'reviews', snap.id));
+    if (data?.slotHoldId) refs.push(doc(db, 'slotHolds', data.slotHoldId));
+  });
+
+  [...reviewsBy.docs, ...reviewsFor.docs, ...reqs.docs].forEach((snap) => refs.push(snap.ref));
+
+  await deleteRefsInBatches(refs);
+}
+
+// Admin only: deletes a booking along with its contact record, slot hold, and review.
+export async function deleteBookingAdmin(booking) {
+  const refs = [
+    doc(db, 'bookings', booking.id),
+    doc(db, 'bookingContacts', booking.id),
+    doc(db, 'reviews', booking.id),
+  ];
+  if (booking.slotHoldId) refs.push(doc(db, 'slotHolds', booking.slotHoldId));
+  await deleteRefsInBatches(refs);
+}
+
+// Admin only: deletes a tuition requirement.
+export async function deleteRequirementAdmin(requirementId) {
+  await deleteRefsInBatches([doc(db, 'requirements', requirementId)]);
 }
 
 export async function setTutorVerification(tutorId, status) {
@@ -511,6 +562,21 @@ export function subscribeAllRequirements(onData, onError) {
 
 export async function updateRequirementStatus(requirementId, status) {
   await updateDoc(doc(db, 'requirements', requirementId), { status, updatedAt: serverTimestamp() });
+}
+
+// ------------------------------------------------------------ support messages
+
+export async function createSupportMessage({ name = '', contact = '', topic = 'Other', message = '', page = '' }) {
+  const ref = await addDoc(collection(db, 'supportMessages'), {
+    name: name.trim().slice(0, 100),
+    contact: contact.trim().slice(0, 140),
+    topic: topic.trim().slice(0, 80),
+    message: message.trim().slice(0, 1200),
+    page: page.slice(0, 120),
+    status: 'Open',
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
 }
 
 // ------------------------------------------------------------- conversations

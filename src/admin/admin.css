@@ -211,7 +211,7 @@
 
 .admin-error-box {
   background: #fef2f2;
-  border: 1px solid #fecaca;
+  border: none;
   color: #dc2626;
   padding: 0.75rem 1rem;
   border-radius: 8px;

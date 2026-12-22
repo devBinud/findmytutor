@@ -64,8 +64,8 @@ service cloud.firestore {
       allow update: if signedIn() && uid() == tutorId
         && onlyChanged(['name', 'title', 'photo', 'location', 'experience', 'classes', 'subjects',
                         'qualifications', 'achievements', 'bio', 'teachingMode', 'hourlyPrice',
-                        'monthlyPrice', 'freeDemo', 'demoDuration', 'availableSlots', 'weeklyHours',
-                        'languages', 'updatedAt'])
+                        'monthlyPrice', 'freeDemo', 'demoDuration', 'demoVideoUrl', 'availableSlots',
+                        'weeklyHours', 'languages', 'updatedAt'])
         && isString(request.resource.data.bio, 1500);
 
       // A parent adds their review's rating to the aggregate, in the same batch as the review.
@@ -291,6 +291,20 @@ service cloud.firestore {
           && isString(request.resource.data.text, 2000)
           && request.resource.data.text.size() > 0;
       }
+    }
+
+    // --------------------------------------------------------- support messages
+    // Anyone (including logged-out visitors on /login) can submit a support message.
+    // Only admins can read, update, or delete them.
+    match /supportMessages/{msgId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'contact', 'topic', 'message', 'page', 'status', 'createdAt'])
+        && isString(request.resource.data.name, 100)
+        && isString(request.resource.data.contact, 140)
+        && isString(request.resource.data.topic, 80)
+        && isString(request.resource.data.message, 1200)
+        && request.resource.data.message.size() > 0
+        && request.resource.data.status == 'Open';
+      allow read, update, delete: if isAdmin();
     }
 
     // Anything not listed above is closed.

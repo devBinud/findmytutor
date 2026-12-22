@@ -7,6 +7,7 @@ import { useTutor } from '../lib/hooks'
 import { updateTutorAccountDetails, updateTutorProfile, VERIFICATION } from '../lib/db'
 import { SUBJECT_CATEGORIES } from '../lib/subjects'
 import { processAvatarFile } from '../lib/imageUpload'
+import { isValidHttpUrl, normalizeVideoUrl } from '../lib/video'
 import Avatar from '../components/Avatar'
 import TagChipEditor from '../components/TagChipEditor'
 import TutorCard from '../components/TutorCard'
@@ -67,6 +68,7 @@ function EditProfileForm({ uid, profile, tutor }) {
     teachingMode: tutor.teachingMode || 'Both',
     freeDemo: tutor.freeDemo !== false,
     demoDuration: tutor.demoDuration || '45 mins',
+    demoVideoUrl: tutor.demoVideoUrl || '',
     bio: tutor.bio || '',
     subjects: Array.isArray(tutor.subjects) ? tutor.subjects.filter(Boolean) : [],
     classes: Array.isArray(tutor.classes) ? tutor.classes.filter(Boolean) : [],
@@ -137,6 +139,12 @@ function EditProfileForm({ uid, profile, tutor }) {
       toast.error('Add at least one class or level', { description: 'Let students know which grades you teach.' })
       return
     }
+    if (form.demoVideoUrl.trim() && !isValidHttpUrl(form.demoVideoUrl)) {
+      toast.error('Invalid demo video link', {
+        description: 'Please enter a valid YouTube, Google Drive, or Loom link (or leave it blank).',
+      })
+      return
+    }
     if (!weeklyHours.every(isValidRange)) {
       toast.error('Check your teaching hours', { description: 'Each end time must be after its start time.' })
       return
@@ -157,6 +165,7 @@ function EditProfileForm({ uid, profile, tutor }) {
           teachingMode: form.teachingMode,
           freeDemo: Boolean(form.freeDemo),
           demoDuration: form.demoDuration,
+          demoVideoUrl: normalizeVideoUrl(form.demoVideoUrl),
           bio: form.bio.trim(),
           subjects: form.subjects,
           classes: form.classes,
@@ -218,7 +227,7 @@ function EditProfileForm({ uid, profile, tutor }) {
                     hidden
                   />
                   <FaCamera size={12} />
-                  <span>{photoUploading ? 'Processing...' : form.photo ? 'Change photo' : 'Upload photo'}</span>
+                  <span>{photoUploading ? 'Uploading...' : form.photo ? 'Change photo' : 'Upload photo'}</span>
                 </label>
               </div>
             </div>
@@ -380,6 +389,20 @@ function EditProfileForm({ uid, profile, tutor }) {
                 maxLength={1500}
                 placeholder="Write a clear, friendly summary of how you help students succeed…"
               />
+            </div>
+            <div className="form-group full-width" style={{ marginTop: '1.1rem' }}>
+              <label htmlFor="ep-demo-video">Demo / Intro video link (optional)</label>
+              <input
+                id="ep-demo-video"
+                type="text"
+                value={form.demoVideoUrl}
+                onChange={setField('demoVideoUrl')}
+                maxLength={400}
+                placeholder="e.g. https://youtube.com/watch?v=... or Google Drive / Loom link"
+              />
+              <p className="wh-help" style={{ marginTop: '0.35rem', marginBottom: 0 }}>
+                YouTube links embed directly on your profile page. Other links show as a clickable button.
+              </p>
             </div>
           </div>
 

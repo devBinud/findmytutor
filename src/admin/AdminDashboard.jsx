@@ -10,7 +10,7 @@ import AdminLayout from './AdminLayout';
 import { useAuth } from '../context/AuthContext';
 import {
   subscribeAllTutors, subscribeAllBookings, subscribeAllRequirements, subscribeAllUsers, setTutorVerification,
-  deleteUserAccount, subscribeAllWallets, subscribeAllBookingContacts, subscribeAllTopups, adjustCredits,
+  deleteUserAccount, deleteBookingAdmin, deleteRequirementAdmin, subscribeAllWallets, subscribeAllBookingContacts, subscribeAllTopups, adjustCredits,
   updateRequirementStatus, tutorRating, formatDate, enrolledCount,
   BOOKING_STATUS, VERIFICATION, FREE_UNLOCKS, UNLOCK_PRICE,
 } from '../lib/db';
@@ -60,6 +60,7 @@ function AdminPanel() {
   const [searchQuery, setSearchQuery] = useState('');
   const [verificationFilter, setVerificationFilter] = useState('All');
   const [selectedTutor, setSelectedTutor] = useState(null);
+  const [userToDelete, setUserToDelete] = useState(null);
 
   // Keep the skeleton up until every list has answered once (with data or an error).
   const [loaded, setLoaded] = useState({});
@@ -87,6 +88,7 @@ function AdminPanel() {
   }, []);
 
   const tutorsById = useMemo(() => Object.fromEntries(tutors.map((t) => [t.id, t])), [tutors]);
+  const usersById = useMemo(() => Object.fromEntries(users.map((u) => [u.id, u])), [users]);
   const walletsById = useMemo(() => Object.fromEntries(wallets.map((w) => [w.id, w])), [wallets]);
   const contactsById = useMemo(() => Object.fromEntries(contacts.map((c) => [c.id, c])), [contacts]);
 
@@ -323,6 +325,15 @@ function AdminPanel() {
                           <button onClick={() => setSelectedTutor(t)} className="table-btn-pill view">
                             <FaEye /> Details
                           </button>
+                          <button
+                            type="button"
+                            className="admin-icon-btn danger"
+                            onClick={() => setUserToDelete(usersById[t.id] || { id: t.id, name: t.name, role: 'tutor' })}
+                            title="Delete tutor"
+                            aria-label={`Delete ${t.name || 'tutor'}`}
+                          >
+                            <FaTrashCan />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -378,6 +389,10 @@ function AdminPanel() {
       )}
       {creditsFor && (
         <CreditsDialog tutor={creditsFor} wallet={walletsById[creditsFor.id]} onClose={() => setCreditsFor(null)} />
+      )}
+
+      {userToDelete && (
+        <ConfirmDeleteUser user={userToDelete} onClose={() => setUserToDelete(null)} />
       )}
     </AdminLayout>
   );
@@ -663,13 +678,11 @@ function ConfirmDeleteUser({ user, onClose }) {
             You are about to delete <strong>{label}</strong>
             {user.name && user.email ? <> ({user.email})</> : null}
             {user.role ? <>, {ROLE_LABEL[user.role] || user.role}</> : null}.
-            {user.role === 'tutor' && ' Their tutor profile will also be removed from search.'}
-            {' '}This cannot be undone.
+            {' '}This permanently removes their account
+            {user.role === 'tutor' ? ', tutor profile,' : ''} demo bookings, reviews, and requirements.
           </p>
           <p className="admin-confirm-note">
-            Their demo bookings, reviews and requirements are kept. Their login is not removed:
-            if they sign in again they will have to set up their account from the start. To block
-            them completely, also delete them in Firebase Console → Authentication.
+            Note: deleting their sign-in email from Firebase Authentication requires a server Admin SDK endpoint or Firebase Console → Authentication.
           </p>
         </div>
         <div className="admin-confirm-actions">
@@ -686,6 +699,16 @@ function ConfirmDeleteUser({ user, onClose }) {
 }
 
 function BookingsTable({ bookings, contactsById }) {
+  const handleDeleteBooking = async (b) => {
+    if (!window.confirm(`Delete booking for ${b.studentName || b.parentName || 'this student'} with ${b.tutorName}? This cannot be undone.`)) return;
+    try {
+      await deleteBookingAdmin(b);
+      toast.success('Booking deleted');
+    } catch (err) {
+      toast.error('Could not delete booking', { description: err.message });
+    }
+  };
+
   return (
     <div className="admin-table-container">
       <table className="admin-table bordered-grid-table">
@@ -699,11 +722,12 @@ function BookingsTable({ bookings, contactsById }) {
             <th>Slot & Mode</th>
             <th>Status</th>
             <th>Tutor accepted</th>
+            <th className="align-right">Action</th>
           </tr>
         </thead>
         <tbody>
           {bookings.length === 0 && (
-            <tr><td colSpan={8} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No bookings yet.</td></tr>
+            <tr><td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No bookings yet.</td></tr>
           )}
           {bookings.map((b) => (
             <tr key={b.id}>
@@ -732,6 +756,19 @@ function BookingsTable({ bookings, contactsById }) {
                   ? <span className="admin-verify-pill verified">{b.unlockType === 'credit' ? 'Yes · 1 credit' : 'Yes · free'}</span>
                   : <span className="admin-verify-pill none">Not yet</span>}
               </td>
+              <td>
+                <div className="admin-row-actions">
+                  <button
+                    type="button"
+                    className="admin-icon-btn danger"
+                    onClick={() => handleDeleteBooking(b)}
+                    title="Delete booking"
+                    aria-label="Delete booking"
+                  >
+                    <FaTrashCan />
+                  </button>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>
@@ -749,6 +786,16 @@ function RequirementsTable({ requirements }) {
     }
   };
 
+  const handleDeleteReq = async (r) => {
+    if (!window.confirm(`Delete requirement from ${r.parentName || 'this user'}? This cannot be undone.`)) return;
+    try {
+      await deleteRequirementAdmin(r.id);
+      toast.success('Requirement deleted');
+    } catch (err) {
+      toast.error('Could not delete requirement', { description: err.message });
+    }
+  };
+
   return (
     <div className="admin-table-container">
       <table className="admin-table bordered-grid-table">
@@ -760,11 +807,12 @@ function RequirementsTable({ requirements }) {
             <th>Mode & Area</th>
             <th>Start</th>
             <th>Status</th>
+            <th className="align-right">Action</th>
           </tr>
         </thead>
         <tbody>
           {requirements.length === 0 && (
-            <tr><td colSpan={6} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No tuition requirements yet.</td></tr>
+            <tr><td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: '#64748B' }}>No tuition requirements yet.</td></tr>
           )}
           {requirements.map((r) => (
             <tr key={r.id}>
@@ -794,6 +842,19 @@ function RequirementsTable({ requirements }) {
                   <option value="Matched">Matched</option>
                   <option value="Closed">Closed</option>
                 </select>
+              </td>
+              <td>
+                <div className="admin-row-actions">
+                  <button
+                    type="button"
+                    className="admin-icon-btn danger"
+                    onClick={() => handleDeleteReq(r)}
+                    title="Delete requirement"
+                    aria-label="Delete requirement"
+                  >
+                    <FaTrashCan />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

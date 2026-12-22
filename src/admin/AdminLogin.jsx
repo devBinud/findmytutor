@@ -31,7 +31,7 @@ export default function AdminLogin() {
     setBusy(true);
     const res = await loginWithEmail(email, password);
     if (!res.success) {
-      setError(res.error);
+      setError('Invalid credentials.');
       setBusy(false);
       return;
     }
@@ -41,17 +41,12 @@ export default function AdminLogin() {
         recordLogin(res.user);
         navigate('/admin', { replace: true });
       } else {
-        // Say exactly what is wrong, so the record can be fixed in the Firebase console.
-        const uid = res.user.uid;
-        const found = snap.exists() ? snap.data().role : undefined;
         await logoutUser();
-        setError(snap.exists()
-          ? `This account does not have admin access. Its role in Firestore (users/${uid}) is "${found ?? 'not set'}"; it must be "admin".`
-          : `This account does not have admin access. There is no Firestore record at users/${uid}.`);
+        setError('Invalid credentials.');
       }
-    } catch (err) {
+    } catch {
       await logoutUser();
-      setError(err.message);
+      setError('Invalid credentials.');
     }
     setBusy(false);
   };
